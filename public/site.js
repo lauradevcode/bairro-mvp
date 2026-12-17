@@ -81,11 +81,19 @@ function persist(msg) {
   localStorage.b4events = JSON.stringify(events);
 }
 function route() {
+  if (merchant) {
+    location.replace("/");
+    return;
+  }
   modal.close();
   if (!tip.hidden) finishGuide();
   scrollTo(0, 0);
   let h = location.hash.slice(1);
 
+  if (h === "conta") {
+    restoreAccount();
+    return;
+  }
   if (h === "loja") {
     openStore(b);
     return;
@@ -127,18 +135,6 @@ function demo() {
   if (!tip.hidden) finishGuide();
   switchTo(1);
 }
-function login() {
-  show(
-    "Entrar no meu negócio",
-    `<p>Login de demonstração. Use o e-mail da loja cadastrada neste navegador e o código de teste 1234.</p><br><form onsubmit="event.preventDefault();enter(this)"><label>E-mail<input type=email name=email value="loja1@example.com" required></label><label>Código de teste<input name=pin required inputmode=numeric maxlength=4></label><p id=warning></p><button class=cta>Entrar</button></form><button class=link onclick="signup(0)">Cadastrar minha empresa</button>`,
-  );
-}
-function enter(f) {
-  let i = firms.findIndex((x) => x.email === f.email.value.toLowerCase());
-  if (i < 0 || f.pin.value !== "1234")
-    return (warning.textContent = "Confira o e-mail e o código de teste.");
-  openStore(i);
-}
 function fields(f) {
   return (
     ["name", "owner", "email", "tel", "city", "doc"]
@@ -151,6 +147,7 @@ function fields(f) {
   );
 }
 function signup(plan, i = -1) {
+  if (!isPartnerPage) return accountDialog("signup", plan);
   show(
     i < 0 ? "Cadastrar empresa" : "Editar empresa",
     `<p>Use dados fictícios. Nenhum pagamento real será feito.</p><br><form onsubmit="event.preventDefault();register(this,${i})">${fields(firms[i] || { plan })}<p id=warning></p><button class=cta>${i < 0 ? "Simular contratação" : "Salvar alterações"}</button></form>`,
@@ -190,14 +187,8 @@ function register(form, i) {
       f.name,
   );
   modal.close();
-  if (isPartnerPage) {
-    panel();
-    detail(i);
-  } else
-    show(
-      "Contratação simulada",
-      `<p>${esc(f.name)} • ${tier[f.plan]} • ${money(plans[f.plan])}/mês. A primeira mensalidade ficou em aberto.</p><p>Login de teste com ${esc(f.email)} e código 1234.</p><br><button class=cta onclick="openStore(${i})">Abrir meu negócio</button>`,
-    );
+  panel();
+  detail(i);
 }
 firms.forEach((f, i) => (businesses[i] = f.name));
 const isPartnerPage = location.pathname === "/admin";

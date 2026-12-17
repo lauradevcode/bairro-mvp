@@ -162,9 +162,10 @@ function ai() {
   return `<section class=ai><svg class=wave viewBox="0 0 140 140">${Array.from({ length: 32 }, (_, i) => '<path fill="none" stroke="#16ac78" opacity=".45" stroke-width=".85" d="M0 104 Q45 ' + (130 - i * 3) + " 70 70 T150 " + (5 + i * 4) + '"/>').join("")}</svg><h2 class=flex>${I("sparkles")} Assistente IA <span class=tag>${D.on ? "● Ativa" : "Pausada"}</span></h2><p>${D.on ? "Sua assistente respondeu a <b>24 conversas</b> e fez <b>4 reservas</b> hoje." : "Atendimento automático pausado."}</p><button onclick="${page === 5 ? "D.on=!D.on;render()" : "go(5)"}">${page === 5 ? (D.on ? "Pausar" : "Ativar") + " assistente" : "Gerenciar IA"} ${I("arrow-right")}</button></section>`;
 }
 function baseRender() {
-  localStorage.shop = b;
+  if (!merchant) localStorage.shop = b;
   D = data[b];
-  localStorage.setItem(key, JSON.stringify(data));
+  if (!merchant) localStorage.setItem(key, JSON.stringify(data));
+  else sessionStorage.setItem("loja:" + merchant.id, JSON.stringify(data[b]));
   A = D.book
     .filter((a) => a.d === iso(date(day)))
     .sort((a, z) => a.t.localeCompare(z.t));
@@ -529,6 +530,8 @@ function autoReply(c, q) {
   );
 }
 function roleBar() {
+  if (merchant)
+    return `<div class=rolebar><b>Bairro</b><button class=primary onclick="exitAccount()">Sair</button></div>`;
   return `<div class=rolebar>${logo}<a href="#inicio">Sair</a></div>`;
 }
 function render() {

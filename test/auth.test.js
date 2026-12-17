@@ -23,8 +23,8 @@ async function call(method = "GET", cookie = "__Host-bairro=fake") {
   return result;
 }
 test("Acesso restrito aos três IDs confirmados", async (t) => {
-  process.env.SUPABASE_URL = "https://test.supabase.co";
-  process.env.SUPABASE_PUBLISHABLE_KEY = "demo";
+  process.env.SUPABASE_URL = "https://wgkeclkhmvgfdoyvyole.supabase.co";
+  process.env.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mock";
   delete process.env.BAIRRO_PARTNER_IDS;
   assert.equal((await call()).statusCode, 503);
   process.env.BAIRRO_PARTNER_IDS = ids.join(",");
@@ -46,4 +46,58 @@ test("Acesso restrito aos três IDs confirmados", async (t) => {
   user.email_confirmed_at = null;
   assert.equal((await call()).statusCode, 403);
   assert.match((await call("DELETE"))["Set-Cookie"], /Max-Age=0/);
+});
+test("Credenciais nunca vão para outro projeto", async (t) => {
+  process.env.SUPABASE_URL = "https://outro.supabase.co";
+  const mock = t.mock.method(global, "fetch", () => {
+    throw Error("Não chamar");
+  });
+  assert.equal((await call("POST")).statusCode, 503);
+  assert.equal(mock.mock.callCount(), 0);
+});
+test("Secret key limitada à conferência de sócio autorizado", async (t) => {
+  process.env.SUPABASE_URL = "https://wgkeclkhmvgfdoyvyole.supabase.co";
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_mock";
+  const user = { id: ids[0], email_confirmed_at: "test" };
+  const mock = t.mock.method(global, "fetch", async () => Response.json(user));
+  assert.equal((await call()).statusCode, 200);
+  assert.equal(
+    mock.mock.calls[0].arguments[1].headers.apikey,
+    "sb_publishable_mock",
+  );
+  assert.equal(
+    mock.mock.calls[1].arguments[1].headers.apikey,
+    "sb_secret_mock",
+  );
+  assert.ok(mock.mock.calls[1].arguments[0].endsWith("/admin/users/" + ids[0]));
+  user.banned_until = "2099-01-01";
+  assert.equal((await call()).statusCode, 403);
+});
+test("Loja confirmada recebe sessão separada e sócio não entra como loja", async (t) => {
+  const account = require("../api/account");
+  const user = {
+    id: "store",
+    email_confirmed_at: "test",
+    user_metadata: { business: "Teste", owner: "Nome" },
+  };
+  t.mock.method(global, "fetch", async () =>
+    Response.json({ user, access_token: "fake" }),
+  );
+  const req = {
+    method: "POST",
+    headers: { "x-bairro": "1", "content-type": "application/json" },
+    body: { action: "login", email: "test@example.com", password: "fake" },
+  };
+  const res = {
+    setHeader(k, v) {
+      this[k] = v;
+    },
+    end() {},
+  };
+  await account(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.match(res["Set-Cookie"], /^__Host-bairro-store=/);
+  user.id = ids[0];
+  await account(req, res);
+  assert.equal(res.statusCode, 403);
 });

@@ -31,8 +31,7 @@ module.exports = async function session(req, res) {
     .split("; ")
     .find((x) => x.startsWith(name + "="))
     ?.slice(name.length + 1);
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const apikey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const { url, apikey } = require("../private/config")();
   const ids = (process.env.BAIRRO_PARTNER_IDS || "")
     .split(",")
     .map((s) => s.trim().toLowerCase());
@@ -56,6 +55,23 @@ module.exports = async function session(req, res) {
       signal: AbortSignal.timeout(8000),
       redirect: "error",
     });
+  // Only query the identity already verified by Auth and on the partner allowlist.
+  async function activePartner(user) {
+    const secret = process.env.SUPABASE_SECRET_KEY;
+    if (!secret) return true;
+    if (!secret.startsWith("sb_secret_")) return false;
+    const response = await auth("admin/users/" + user.id, {
+      headers: { apikey: secret },
+    });
+    if (!response.ok) return false;
+    const record = await response.json();
+    return (
+      record.id === user.id &&
+      !!record.email_confirmed_at &&
+      !(Date.parse(record.banned_until) > Date.now()) &&
+      !record.deleted_at
+    );
+  }
   try {
     if (method === "POST") {
       if (!req.headers["content-type"]?.startsWith("application/json"))
@@ -79,7 +95,8 @@ module.exports = async function session(req, res) {
       if (
         !s.access_token ||
         !s.user?.email_confirmed_at ||
-        !ids.includes(s.user.id)
+        !ids.includes(s.user.id) ||
+        !(await activePartner(s.user))
       )
         return end(403);
       cookie(res, s.access_token, Math.min(3600, s.expires_in || 3600));
@@ -95,7 +112,8 @@ module.exports = async function session(req, res) {
     if (!r.ok) return end(r.status >= 500 ? 502 : 401);
     const user = await r.json(),
       slot = ids.indexOf(user.id);
-    if (slot < 0 || !user.email_confirmed_at) return end(403);
+    if (slot < 0 || !user.email_confirmed_at || !(await activePartner(user)))
+      return end(403);
     if (req.query?.check === "1" || req.url.endsWith("?check=1"))
       return end(204);
     res.setHeader("Content-Type", "text/javascript; charset=utf-8");

@@ -3,7 +3,7 @@ const session = require("./api/session");
 require("node:http")
   .createServer(async (req, res) => {
     const route = req.url.split("?")[0];
-    if (route === "/api/session") {
+    if (route === "/api/session" || route === "/api/account") {
       let body = "";
       for await (const chunk of req) {
         body += chunk;
@@ -18,7 +18,10 @@ require("node:http")
         res.writeHead(400);
         return res.end();
       }
-      return session(req, res);
+      return (route === "/api/session" ? session : require("./api/account"))(
+        req,
+        res,
+      );
     }
     if (route === "/admin/") {
       res.writeHead(302, { Location: "/admin" });
