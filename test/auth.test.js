@@ -101,3 +101,20 @@ test("Loja confirmada recebe sessão separada e sócio não entra como loja", as
   await account(req, res);
   assert.equal(res.statusCode, 403);
 });
+test("Lista de sócios tolera formatação e falha fechada", () => {
+  const parse = require("../private/partners");
+  for (const raw of [
+    ids[0],
+    ids.join("; "),
+    ids.join("\n"),
+    JSON.stringify(ids),
+  ])
+    assert.equal(parse(raw).issue, null);
+  for (const raw of [
+    "",
+    "teste@example.com",
+    ids.join(",") + "," + ids[0],
+    ids[0] + "," + ids[0],
+  ])
+    assert.ok(parse(raw).issue);
+});

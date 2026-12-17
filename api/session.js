@@ -32,18 +32,12 @@ module.exports = async function session(req, res) {
     .find((x) => x.startsWith(name + "="))
     ?.slice(name.length + 1);
   const { url, apikey } = require("../private/config")();
-  const ids = (process.env.BAIRRO_PARTNER_IDS || "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase());
+  const { ids, issue } = require("../private/partners")();
   if (method === "DELETE") cookie(res);
-  if (
-    !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) ||
-    !apikey ||
-    ids.length !== 3 ||
-    new Set(ids).size !== 3 ||
-    ids.some((id) => !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))
-  )
-    return end(503);
+  if (!apikey || issue) {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    return end(503, !apikey ? "project" : issue);
+  }
   const auth = (route, options = {}) =>
     fetch(url + "/auth/v1/" + route, {
       ...options,

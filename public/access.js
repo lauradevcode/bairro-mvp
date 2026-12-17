@@ -32,7 +32,15 @@ async function startAdmin() {
       if (!r.ok || !r.headers.get("Content-Type")?.includes("javascript")) {
         message.textContent =
           r.status === 503
-            ? "Acesso indisponível. Configuração do Supabase pendente."
+            ? {
+                project: "Confira o projeto e a chave pública na Vercel.",
+                missing:
+                  "BAIRRO_PARTNER_IDS ausente neste deploy. Confira Production e faça Redeploy.",
+                limit: "BAIRRO_PARTNER_IDS aceita no máximo três UIDs.",
+                format:
+                  "Use somente os UIDs de Authentication → Users, separados por vírgula.",
+                duplicate: "Há UIDs repetidos em BAIRRO_PARTNER_IDS.",
+              }[await r.text()] || "Configuração do servidor pendente."
             : r.status === 429
               ? "Muitas tentativas. Aguarde alguns minutos."
               : r.status === 401 || r.status === 403

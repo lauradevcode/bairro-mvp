@@ -53,9 +53,7 @@ module.exports = async (req, res) => {
       !meta.business ||
       typeof meta.business !== "string" ||
       typeof meta.owner !== "string" ||
-      (process.env.BAIRRO_PARTNER_IDS || "")
-        .split(",")
-        .some((id) => id.trim().toLowerCase() === user.id)
+      require("../private/partners")().ids.includes(user.id)
     )
       return null;
     return {
