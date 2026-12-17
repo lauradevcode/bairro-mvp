@@ -17,7 +17,7 @@ async function signOut() {
   }
 }
 async function startAdmin() {
-  document.title = "Bairro • Acesso dos sócios";
+  document.title = "Bairro.IA • Acesso dos sócios";
   root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png?v=loja" alt="">Bairro.IA</a><h1>Área dos sócios</h1><form id=gate method=post><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button></section></div>`;
   const form = document.getElementById("gate"),
     message = form.querySelector("p"),
@@ -108,7 +108,7 @@ function accountDialog(action, plan = 0, email = "") {
    create
      ? `<label>Empresa<input name=name maxlength=70 required></label><label>Responsável<input name=owner maxlength=70 required></label>
  <label>Segmento<select name=type><option>Barbearia</option><option value="Salão e estética">Salão de beleza ou clínica de estética</option></select></label>
- <label>Plano simulado<select name=plan>${tier.map((n, i) => "<option value=" + i + " " + (i === plan ? "selected" : "") + ">" + n + "</option>").join("")}</select></label>`
+ <label>Plano de interesse<select name=plan>${tier.map((n, i) => "<option value=" + i + " " + (i === plan ? "selected" : "") + ">" + n + "</option>").join("")}</select></label>`
      : ""
  }
  <label>E-mail<input type=email name=email autocomplete=username required value="${esc(email)}"></label>

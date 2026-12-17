@@ -1,7 +1,7 @@
 const logo =
     '<a class="word flex" href="#inicio"><img src=192.png?v=loja width=37>Bairro.IA</a>',
   plans = [149, 199],
-  tier = ["Essencial", "Equipe"],
+  tier = ["Essencial", "Profissional"],
   partners = ["Sócio 1", "Sócio 2", "Sócio 3"];
 let partner = 0,
   view = 0,

@@ -283,7 +283,7 @@ function installApp() {
     install = null;
   } else
     show(
-      "Instalar Bairro",
+      "Instalar Bairro.IA",
       "No Chrome, abra o menu e escolha Instalar aplicativo ou Adicionar à tela inicial. No iPhone, abra no Safari e use Compartilhar → Adicionar à Tela de Início.",
     );
 }
@@ -379,6 +379,7 @@ function experience() {
           "Agenda de hoje",
           "Agenda de amanhã",
           "Receita prevista",
+          "Dica da semana",
           D.blocks?.some((x) => x.d === iso(date(1)))
             ? "Liberar amanhã"
             : "Bloquear amanhã às 16h",
@@ -391,7 +392,7 @@ function experience() {
         : c.s != null
           ? [...slots(c), c.tom ? "Hoje" : "Amanhã", "Outros serviços"]
           : D.services.map((s) => s[0]).concat("Chamar responsável");
-  el.innerHTML = `<div class=bridge><div class=phone><div class="contact flex">${I("message-circle")}<div><b>${owner ? "Bairro • Assistente do dono" : esc(businesses[b])}</b><small>WhatsApp simulado · ${owner ? "Canal privado" : "Você é " + esc(c.n)}</small></div></div><div class=log>${log.map(([o, m]) => '<div class="bubble ' + (!o ? "out" : "") + '">' + esc(m) + "</div>").join("")}</div>${buttons(options)}<form class=flex onsubmit="event.preventDefault();talk(this.q.value)"><input name=q required maxlength=200 placeholder="Digite uma mensagem"><button class=cta>Enviar</button></form></div><div><section><h2>${owner ? "Bairro Gestão" : "Bairro Assistente"}</h2><p>${owner ? "Teste os comandos sugeridos. Alterações pedem confirmação e preservam as reservas existentes." : "Escolha um serviço e um horário. Ao confirmar, a reserva entra na agenda e o dono recebe um aviso simulado."}</p><div class="spread bar"><span class=tag>${D.on ? "Assistente ativa" : "Assistente pausada"}</span><button class=link onclick="switchTo(${owner ? 2 : 3})">${owner ? "Ver como cliente" : "Ver como dono"} →</button></div>${owner ? '<button class=cta onclick="go(1)">Abrir agenda</button>' : '<button class=cta onclick="go(2)">Ver caixa de entrada</button>'}</section>${owner ? agenda() : ""}</div></div>`;
+  el.innerHTML = `<div class=bridge><div class=phone><div class="contact flex">${I("message-circle")}<div><b>${owner ? "Bairro.IA • Canal do dono" : esc(businesses[b])}</b><small>WhatsApp simulado · ${owner ? "Canal privado" : "Você é " + esc(c.n)}</small></div></div><div class=log>${log.map(([o, m]) => '<div class="bubble ' + (!o ? "out" : "") + '">' + esc(m) + "</div>").join("")}</div>${buttons(options)}<form class=flex onsubmit="event.preventDefault();talk(this.q.value)"><input name=q required maxlength=200 placeholder="Digite uma mensagem"><button class=cta>Enviar</button></form></div><div><section><h2>${owner ? "Bairro.IA • Gestão" : "Bairro.IA • Assistente"}</h2><p>${owner ? "Teste os comandos sugeridos. Alterações pedem confirmação e preservam as reservas existentes." : "Escolha um serviço e um horário. Ao confirmar, a reserva entra na agenda e o dono recebe um aviso simulado."}</p><div class="spread bar"><span class=tag>${D.on ? "Assistente ativa" : "Assistente pausada"}</span><button class=link onclick="switchTo(${owner ? 2 : 3})">${owner ? "Ver como cliente" : "Ver como dono"} →</button></div>${owner ? '<button class=cta onclick="go(1)">Abrir agenda</button>' : '<button class=cta onclick="go(2)">Ver caixa de entrada</button>'}</section>${owner ? agenda() : ""}</div></div>`;
   let l = el.querySelector(".log");
   l.scrollTop = l.scrollHeight;
 }
@@ -467,6 +468,11 @@ function admin(q) {
       " reserva(s) nesse período serão mantidas."
     );
   }
+  if (/dica|divulgar/.test(q)) {
+    const service = D.services[0];
+    return service ? "Sugestão da semana para seus stories • " + service[0] +
+      " por " + money(service[1]) + ". Quer saber quais horários estão livres? Chame a gente no WhatsApp!" : "Cadastre um serviço para receber uma sugestão.";
+  }
   if (/receita|valor|fatur/.test(q))
     return (
       "Previsão para " +
@@ -503,7 +509,7 @@ function talk(m) {
   else {
     c.msg.push([0, m]);
     D.chat = [c, ...D.chat.filter((x) => x !== c)];
-    if (!D.on || c.human || /responsável|humano/.test(q)) {
+    if (!D.on || c.human || /respons[aá]vel|human[oa]|desconto|negociar|reclama[çc]|falar com (algu[eé]m|uma pessoa|atendente)/.test(q)) {
       c.pending = c.human = true;
       D.owner.push([
         1,
@@ -555,7 +561,7 @@ function autoReply(c, q) {
 }
 function roleBar() {
   if (merchant)
-    return `<div class=rolebar><b class="word flex"><img src="/192.png?v=loja" width=32 alt="">Bairro</b><span style="font-size:13px" role=status id=syncStatus>${esc(syncLabel)}</span><button class=primary onclick="exitAccount()">Sair</button></div>`;
+    return `<div class=rolebar><b class="word flex"><img src="/192.png?v=loja" width=32 alt="">Bairro.IA</b><span style="font-size:13px" role=status id=syncStatus>${esc(syncLabel)}</span><button class=primary onclick="exitAccount()">Sair</button></div>`;
   return `<div class=rolebar>${logo}<a href="#inicio">Sair</a></div>`;
 }
 function render() {

@@ -1,4 +1,4 @@
-# Bairro
+# Bairro.IA
 
 Protótipo navegável de atendimento e agenda para barbearias, salões e estética. Uma aplicação estática reúne página de vendas, experiência do consumidor, painel do estabelecimento e administração do SaaS.
 
@@ -17,7 +17,7 @@ Abra a pasta bairro-mvp no VS Code e visite http://localhost:3000. Se baixou o Z
 
 ## Testar a jornada
 
-1. Na página inicial, escolha Testar uma reserva. Selecione serviço e horário e confirme. Abra Início e confira a agenda. O menu Mais permite rever a vitrine.
+1. Em #reserva, escolha o serviço e avance pelas duas visões sincronizadas. A cena é ilustrativa. Para testar a agenda local, abra o painel demo e selecione Mais → Minha vitrine. Escolha um serviço, um horário e confirme. Volte ao Início e confira a reserva.
 2. Em Entrar, use a conta da loja criada no Supabase. O código antigo de demonstração foi removido. A agenda autenticada utiliza operacao_loja no Supabase.
 3. Em Planos, cadastre uma conta com um e-mail que você controla e confirme o cadastro. O plano não gera cobrança. O painel financeiro continua demonstrativo e separado.
 4. Em /admin, entre com a sua conta Supabase autorizada, abra Financeiro, procure a empresa e registre o pagamento. Confira a receita e o histórico. Para testar novamente do zero, use outro perfil de navegador ou limpe os dados locais desta origem.
@@ -63,3 +63,10 @@ A autenticação Supabase protege a entrada dos sócios. O login de comerciante 
 Manrope e Lucide têm licenças em public/manrope.txt e public/lucide.txt. Fotos de demonstração do Unsplash (photo-1503951914875-452162b0f3f1, photo-1585747860715-2ba37e788b70, photo-1560066984-138dadb4c035) e avatares de randomuser.me. Substitua por materiais autorizados das lojas antes de uso comercial.
 
 Fotos da página de vendas no Unsplash — [atendimento](https://images.unsplash.com/photo-1556742049-0cfed4f6a45d) e [estética](https://images.unsplash.com/photo-1570172619644-dfd03ed5d881).
+
+## Preparar a operação comercial
+
+- A apresentação comercial está em public/apresentacao.pdf. Atualize os links ao migrar o domínio. Nunca publique o planejamento financeiro dos sócios nesta pasta ou no repositório público.
+- Adicione um domínio registrado pela empresa em Vercel → Domains, aplique os registros DNS indicados e confirme o HTTPS. Antes do redirecionamento, ajuste os endereços de autenticação do Supabase e teste login, recuperação e instalação do PWA na nova origem. Dados locais de demonstração ficam na origem anterior.
+- O piloto mostra fluxos fictícios. Para ativar atendimento real, vincule a conta oficial da Meta de cada loja e valide assinatura e duplicidade de cada evento recebido. Mantenha tokens apenas no servidor. Use o modelo de IA para interpretar a conversa e deixe o servidor validar estabelecimento, agenda, duração, disponibilidade e identidade do dono antes de qualquer alteração.
+- Para lembretes e retornos reais, registre autorização e saída por finalidade. Use modelos aprovados quando exigidos e respeite o fuso da loja. Revalide cancelamentos, mudanças de horário, contatos recusados e novas reservas imediatamente antes de cada envio. Convites de retorno devem partir de serviços concluídos. A demonstração não agenda disparos.
