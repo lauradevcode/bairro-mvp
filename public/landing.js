@@ -95,8 +95,22 @@ function replay() {
 }
 let reveals;
 function landing(h) {
+  const contact = "https://wa.me/5561998213684?text=" + encodeURIComponent("Olá! Vim pelo site do Bairro.IA e gostaria de tirar uma dúvida.");
   root.innerHTML = `<div class=landing>
- <div class=mast><div class="wrap top spread">${logo}<nav><a href="#beneficios">Por dentro</a><a href="#disponibilidade">Para quem</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav><div class=flex><button onclick="login()">Entrar</button><button class=cta onclick="audience()">Começar agora ${I("arrow-right")}</button></div></div></div>
+ <div class=mast><div class="wrap top spread">${logo}<nav><a href="#beneficios">Por dentro</a><a href="#disponibilidade">Para quem</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav><div class=flex><button onclick="login()">Entrar</button><button class=cta onclick="audience()">Começar agora ${I("arrow-right")}</button>
+ <button id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu" aria-haspopup="dialog"><span></span></button></div></div></div>
+ <dialog id="sideMenu" aria-label="Menu principal">
+ <div class=spread><b>Bairro.IA</b><button autofocus aria-label="Fechar menu">×</button></div>
+ <nav aria-label="Navegação do site"></nav>
+ <button class=cta onclick="panelDemo()">Ver demo do painel ${I("arrow-right")}</button>
+ <button class=link onclick="audience()">Começar agora</button>
+ <a class=help href="${contact}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+ </dialog>
+ <a class=waContact href="${contact}" target="_blank" rel="noopener noreferrer" aria-label="Falar com o Bairro.IA pelo WhatsApp" title="Dúvidas e suporte pelo WhatsApp">
+ <svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="white">
+ <path fill="none" stroke="white" stroke-width="2.3" d="M5 22.5a13 13 0 1 1 4.6 4.7L3 29z"/>
+ <path d="M11 8.8q-3 2-1.2 6.1 3.3 6.2 9.6 8 3.3.8 4.3-2.6c.2-.8-.2-1-1-1.4l-3-1.4q-.6-.2-1 .4l-1.1 1.4q-.4.5-1.3 0a12 12 0 0 1-4.1-4q-.4-.6.1-1.1l1-1.3q.3-.5 0-1.1l-1.1-2.6q-.3-.7-1.2-.4"/>
+ </svg></a>
  <div class=cover><div class="wrap pitch"><div><b class=kicker><i></i> ATENDIMENTO PARA NEGÓCIOS DE BAIRRO</b>
  <h1>Você cuida do cliente.<br><em>A gente cuida da agenda.</em></h1>
  <p>Quando o celular toca no meio de um atendimento, quem responde? Veja como o Bairro.IA mostra preços e transforma uma conversa em horário marcado.</p>
@@ -153,6 +167,23 @@ function landing(h) {
    .join("")}</div>
  <div class="wrap finish"><h2>Veja o caminho do cliente até a reserva.</h2><div class=flex><a class="primary startDemo" href="#disponibilidade">Escolher meu segmento ${I("arrow-right")}</a><button onclick="panelDemo()">Ver demo do painel</button></div></div>
  <footer class="wrap spread">${logo}<small>Protótipo • Dados locais</small></footer></div>`;
+  const drawer = document.getElementById("sideMenu");
+  const trigger = document.getElementById("menuToggle");
+  drawer.querySelector("nav").innerHTML = document.querySelector(".top nav").innerHTML;
+  trigger.onclick = () => {
+    drawer.showModal();
+    trigger.setAttribute("aria-expanded", "true");
+  };
+  drawer.onclose = () => trigger.setAttribute("aria-expanded", "false");
+  drawer.addEventListener("click", (event) => {
+    if (event.target.closest("button,a") || event.clientX < drawer.getBoundingClientRect().left)
+      drawer.close();
+  }, true);
+  const observer = new ResizeObserver(() => {
+    if (!drawer.isConnected) observer.disconnect();
+    else if (!trigger.offsetWidth && drawer.open) drawer.close();
+  });
+  observer.observe(trigger);
   replay();
   scenario(0);
   estimate();

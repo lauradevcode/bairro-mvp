@@ -1243,3 +1243,40 @@ button {
   .dayline,.practice {grid-template-columns:1fr}
   .pitch .startDemo {font-size:14px}
 }
+
+#menuToggle {display:none}
+html:has(#sideMenu[open]) {overflow:hidden}
+#sideMenu {
+  position:fixed; inset:0 0 0 auto; margin:0; border:0; border-radius:22px 0 0 22px;
+  background:#fcfcf7; color:#103a31; width:min(86vw,350px); max-width:none;
+  height:100dvh; max-height:none; overflow:auto; padding:22px 22px calc(24px + env(safe-area-inset-bottom));
+}
+#sideMenu .spread {font-size:22px;letter-spacing:-1px;margin-bottom:18px}
+#sideMenu .spread button,#menuToggle {width:44px;height:44px;background:#e2f4eb;color:#103a31;border-radius:13px;font-size:27px;place-items:center;padding:0}
+#sideMenu nav {display:grid;gap:0}
+#sideMenu nav a {display:flex;align-items:center;justify-content:space-between;padding:17px 0;border-bottom:1px solid #dce7df}
+#sideMenu nav a:after {content:'›';color:#26775d;font-size:22px}
+#sideMenu > button,#sideMenu .help {display:flex;width:100%;justify-content:center;align-items:center;min-height:48px;margin-top:10px}
+#sideMenu .cta {margin-top:28px;padding:14px 8px}
+#sideMenu .help {color:#11664b;font-size:14px}
+.waContact {
+  position:fixed;right: max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:6;display:grid;place-items:center;background:#078654;border:2px solid white;
+  width:56px;height:56px;border-radius:50%;box-shadow:0 5px 20px #052f2540;
+}
+.landing .waContact:hover {background:#066844}
+.landing footer {padding-bottom:92px}
+@media(max-width:1060px){
+  .landing .top nav,.landing .top .cta {display:none}
+  .landing .top {height:66px;padding:0;flex-wrap:nowrap}
+  .landing .top .flex {gap:12px}
+  #menuToggle {display:grid}
+  #menuToggle span {width:20px;height:2px;background:currentColor;box-shadow:0 6px,0 -6px}
+  .landing :is(.block,.calc) {scroll-margin-top:70px}
+  .waContact {width:50px;height:50px;right:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #sideMenu[open] {animation:slideMenu .23s ease-out}
+  @keyframes slideMenu {from {transform:translateX(100%)} to {transform:translateX(0)}}
+}
+.waContact svg {width:30px;height:30px}
