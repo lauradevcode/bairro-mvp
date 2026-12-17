@@ -18,10 +18,11 @@ async function signOut() {
 }
 async function startAdmin() {
   document.title = "Bairro • Acesso dos sócios";
-  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png" alt="">Bairro</a><h1>Área dos sócios</h1><p>Entre com sua conta individual.</p><form id=gate><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar no painel</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button><a href="/">← Voltar ao site</a></section></div>`;
+  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png" alt="">Bairro</a><h1>Área dos sócios</h1><p>Entre com sua conta individual.</p><form id=gate method=post><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar no painel</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button><a href="/">← Voltar ao site</a></section></div>`;
   const form = document.getElementById("gate"),
     message = form.querySelector("p"),
     button = form.querySelector("button");
+  passwordTools(form, true);
   async function load(credentials) {
     button.disabled = true;
     try {
@@ -51,6 +52,7 @@ async function startAdmin() {
         button.disabled = r.status === 503;
         return;
       }
+      if (credentials) await offerSave(form, credentials);
       const script = document.createElement("script");
       script.textContent = await r.text();
       document.body.append(script);
@@ -79,7 +81,7 @@ async function startAdmin() {
     if (button.disabled) return;
     message.textContent = "Entrando…";
     const values = Object.fromEntries(new FormData(form));
-    form.password.value = "";
+
     load(values);
   };
   await load();
@@ -101,7 +103,7 @@ function accountDialog(action, plan = 0, email = "") {
   }[action];
   show(
     title,
-    `<form id=accountForm>
+    `<form id=accountForm method=post>
  ${
    create
      ? `<label>Empresa<input name=name maxlength=70 required></label><label>Responsável<input name=owner maxlength=70 required></label>
@@ -117,9 +119,10 @@ function accountDialog(action, plan = 0, email = "") {
   );
   modal.scrollTop = 0;
   const form = modal.querySelector("form");
+  passwordTools(form, action === "login");
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const btn = form.querySelector("button"),
+    const btn = form.querySelector(".cta"),
       status = form.querySelector("p"),
       values = Object.fromEntries(new FormData(form));
     btn.disabled = true;
@@ -146,6 +149,7 @@ function accountDialog(action, plan = 0, email = "") {
             ? "Se o cadastro estiver disponível, confirme o e-mail e entre. A assinatura é simulada, sem cobrança."
             : "Entre novamente com a nova senha.",
         );
+      await offerSave(form, values);
       modal.close();
       location.replace("/#conta");
     } catch {
@@ -204,5 +208,48 @@ async function exitAccount() {
     location.replace("/");
   } catch {
     show("Sem conexão", "Reconecte para encerrar a sessão.");
+  }
+}
+
+function passwordTools(form, login) {
+  const field = form.elements.password;
+  if (!field) return;
+  field.id = form.id + "-password";
+  field.spellcheck = false;
+  field.autocapitalize = "off";
+  const supported = !!(
+    window.PasswordCredential && navigator.credentials?.store
+  );
+  const controls = document.createElement("div");
+  controls.className = "password-tools";
+  controls.innerHTML = `<button type="button" aria-controls="${field.id}">Mostrar senha</button>
+ <span class="sr-feedback" role="status" aria-live="polite"></span>`;
+  if (login)
+    controls.insertAdjacentHTML(
+      "beforeend",
+      supported
+        ? '<label><input type="checkbox">Salvar senha no navegador</label><small>Use apenas em dispositivo pessoal.</small>'
+        : "<small>Para salvar a senha, use a opção Salvar do navegador após entrar.</small>",
+    );
+  field.closest("label").after(controls);
+  const toggle = controls.querySelector("button");
+  function reveal(show) {
+    field.type = show ? "text" : "password";
+    toggle.textContent = show ? "Ocultar senha" : "Mostrar senha";
+    controls.querySelector("span").textContent = show
+      ? "Senha visível"
+      : "Senha oculta";
+  }
+  toggle.onclick = () => reveal(field.type === "password");
+  form.addEventListener("submit", () => reveal(false), true);
+}
+async function offerSave(form, values) {
+  if (!form.querySelector(".password-tools input:checked")) return;
+  try {
+    await navigator.credentials.store(
+      new PasswordCredential({ id: values.email, password: values.password }),
+    );
+  } catch {
+    /* O preenchimento automático nativo continua disponível. */
   }
 }
