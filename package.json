@@ -1,0 +1,13 @@
+{
+  "name": "bairro-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "sirv public --dev --port 3000",
+    "start": "npm run dev",
+    "test": "node --check public/app.js && node --check public/site.js && node --check public/landing.js && node --check public/sw.js"
+  },
+  "devDependencies": {
+    "sirv-cli": "^3.0.1"
+  }
+}

@@ -1,0 +1,40 @@
+const files = [
+  "landing.js",
+  "site.js",
+  "site.css",
+  "cover.jpg",
+  "bridge.css",
+  "salon.jpg",
+  "barber.jpg",
+  "./",
+  "men6.jpg",
+  "app.js",
+  "192.png",
+  "index.html",
+  "icons.js",
+  "men3.jpg",
+  "women4.jpg",
+  "manifest.webmanifest",
+  "512.png",
+  "women5.jpg",
+  "women2.jpg",
+  "men5.jpg",
+  "women3.jpg",
+  "men1.jpg",
+  "women1.jpg",
+  "women6.jpg",
+  "sw.js",
+  "men4.jpg",
+  "font.woff2",
+  "men2.jpg",
+];
+self.skipWaiting();
+self.oninstall = (e) =>
+  e.waitUntil(caches.open("bairro8").then((c) => c.addAll(files)));
+self.onactivate = (e) => e.waitUntil(clients.claim());
+self.onfetch = (e) =>
+  e.respondWith(
+    fetch(e.request).catch(() =>
+      caches.open("bairro8").then((c) => c.match(e.request)),
+    ),
+  );

@@ -1,0 +1,403 @@
+aside {
+  overflow: auto;
+}
+.tabs,
+.chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.tabs {
+  margin: 18px 0 24px;
+  background: #e6ece9;
+  padding: 5px;
+  border-radius: 14px;
+}
+.tabs button {
+  flex: 1;
+  justify-content: center;
+  background: transparent;
+  font-size: 13px;
+  color: #506860;
+}
+.tabs .sel {
+  background: white;
+  color: #116148;
+  box-shadow: 0 2px 5px #1232;
+}
+.shop {
+  background-size: cover;
+  background-position: center;
+  color: white;
+  border-radius: 20px;
+  padding: 36px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: start;
+  gap: 10px;
+}
+.shop h1 {
+  font-size: 36px;
+}
+.shop + section {
+  margin-top: 16px;
+}
+.bridge {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.phone {
+  background: #efeae2;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #dce4df;
+}
+.contact {
+  background: #11594c;
+  padding: 18px;
+  color: white;
+}
+.contact small {
+  color: #bdeddc;
+}
+.log {
+  padding: 5px 16px;
+  height: clamp(205px, 37vh, 460px);
+  overflow: auto;
+  background-image: radial-gradient(#dbd5cb 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.log .bubble {
+  width: fit-content;
+  max-width: 86%;
+  white-space: pre-line;
+  background: white;
+  box-shadow: 0 1px 2px #1232;
+  line-height: 1.5;
+}
+.log .out {
+  background: #dafac7;
+}
+.chips {
+  padding: 12px;
+  background: #ffffff85;
+}
+.chips button {
+  border: 1px solid #b7dbcc;
+  color: #10644b;
+  padding: 9px;
+  font-size: 13px;
+}
+.phone form {
+  padding: 10px;
+  background: white;
+}
+.phone input {
+  margin: 0;
+  min-width: 0;
+}
+.bridge p {
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+header {
+  height: 66px;
+  margin: 0;
+}
+@media (max-width: 800px) {
+  .bridge {
+    display: block;
+  }
+  .phone {
+    margin-bottom: 15px;
+  }
+  .tabs {
+    gap: 2px;
+    margin: 10px 0 16px;
+  }
+  .tabs button {
+    padding: 10px 3px;
+    font-size: 11px;
+    gap: 3px;
+    flex-direction: column;
+  }
+  .shop {
+    padding: 20px;
+    min-height: 190px;
+  }
+  .shop h1 {
+    font-size: 26px;
+  }
+  .contact {
+    padding: 13px;
+  }
+  .shop + section .row {
+    flex-wrap: wrap;
+  }
+  .bridge .row {
+    flex-wrap: wrap;
+  }
+}
+.rolebar,
+.roles,
+.dock,
+.ownergrid,
+.shops {
+  display: flex;
+  gap: 12px;
+}
+.rolebar {
+  background: #103a31;
+  color: white;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px max(4%, (100% - 1090px)/2);
+  font-size: 21px;
+  font-weight: 800;
+}
+.rolebar small {
+  color: #bad5cc;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.roles {
+  gap: 2px;
+  padding: 4px;
+  background: #ffffff18;
+  border-radius: 12px;
+}
+.roles button {
+  background: none;
+  font-size: 13px;
+  padding: 9px 14px;
+  color: white;
+}
+.roles [aria-pressed="true"] {
+  background: #acf2cc;
+  color: #123d30;
+}
+.workspace {
+  max-width: 1140px;
+  margin: auto;
+  padding: 0 25px 95px;
+}
+.workspace header {
+  height: 78px;
+  font-size: 16px;
+  border: none;
+}
+.dock {
+  background: white;
+  border-radius: 15px;
+  border: 1px solid #dde6df;
+  padding: 6px;
+  gap: 4px;
+}
+.dock button {
+  justify-content: center;
+  color: #566a61;
+  flex: 1;
+  padding: 13px 5px;
+}
+.dock .current {
+  background: #dff7eb;
+  color: #095d44;
+}
+.welcome {
+  margin: 27px 0 22px;
+}
+.ownergrid,
+.shops {
+  gap: 22px;
+  align-items: start;
+}
+.ownergrid > div,
+.shops section {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#daily {
+  flex: 1.22;
+}
+#hero {
+  border-radius: 20px;
+  background-size: cover;
+  background-position: center;
+  padding: 28px;
+  color: white;
+}
+#hero h2 {
+  font-size: 24px;
+  margin: 22px 0 8px;
+}
+#hero p {
+  max-width: 270px;
+  color: #effbf5;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+#inbox {
+  margin: 16px 0;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #e1e8e4;
+  padding: 20px;
+  border-radius: 16px;
+  font-size: 15px;
+}
+#inbox small {
+  margin-top: 4px;
+}
+#summary strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 16px;
+}
+.back {
+  margin: 16px 0;
+}
+.ops {
+  padding-top: 36px;
+}
+.ops h1 {
+  margin-top: 10px;
+}
+.ops .grid small {
+  display: block;
+}
+.shops {
+  margin-top: 20px;
+}
+.shops p {
+  margin-bottom: 18px;
+}
+body:has(#guide:not([hidden])) {
+  overflow: hidden;
+}
+.focusTip {
+  position: relative;
+  z-index: 11;
+  box-shadow:
+    0 0 0 4px #9dfdc8,
+    0 0 0 300vmax #041d19ad;
+  border-radius: 15px;
+  background-color: white;
+}
+#guide {
+  position: fixed;
+  z-index: 12;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 10px 60px #1235;
+  width: min(350px, 96vw);
+  padding: 18px;
+  max-height: 95dvh;
+  overflow: auto;
+}
+#guide b {
+  color: #16775a;
+  font-size: 13px;
+}
+#guide h2 {
+  margin: 10px 0;
+}
+#guide p {
+  line-height: 1.6;
+  margin-bottom: 15px;
+  color: #455951;
+}
+@media (max-width: 800px) {
+  .workspace {
+    padding: 0 14px 105px;
+  }
+  .rolebar {
+    padding: 9px 10px;
+    font-size: 16px;
+  }
+  .rolebar small {
+    display: none;
+  }
+  .rolebar .flex {
+    gap: 2px;
+  }
+  .roles button {
+    font-size: 11px;
+    padding: 10px 7px;
+  }
+  .ownergrid,
+  .shops {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    border-radius: 15px 15px 0 0;
+    padding: 5px 2px calc(6px + env(safe-area-inset-bottom));
+    gap: 0;
+    box-shadow: 0 -3px 18px #1231;
+  }
+  .dock button {
+    font-size: 11px;
+    flex-direction: column;
+    padding: 9px 1px;
+    gap: 6px;
+  }
+  .workspace header {
+    height: 60px;
+    font-size: 14px;
+    border-bottom: 1px solid #dde6df;
+  }
+  .welcome {
+    margin: 18px 0;
+  }
+  .welcome p {
+    font-size: 12px;
+  }
+  #hero {
+    padding: 20px;
+  }
+  #hero h2 {
+    font-size: 21px;
+    margin-top: 15px;
+  }
+  #hero p {
+    margin-bottom: 15px;
+  }
+  #inbox {
+    margin: 12px 0;
+    padding: 15px;
+  }
+  .ops .grid h1 {
+    font-size: 20px;
+  }
+  .ops .grid small {
+    font-size: 11px;
+  }
+  .screen .spread h2 {
+    font-size: 14px;
+  }
+  .screen .bar .flex {
+    gap: 0;
+  }
+  .bar .flex button {
+    padding: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .rolebar img {
+    display: none;
+  }
+  .dock button {
+    font-size: 10px;
+  }
+}
