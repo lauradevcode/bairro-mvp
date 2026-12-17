@@ -332,14 +332,38 @@ function buttons(arr) {
     "</div>"
   );
 }
+const servicePhotos = new Map([
+  ["Escova","escova"], ["Design de sobrancelhas","sobrancelhas"],
+  ["Corte feminino","corte"], ["Limpeza de pele","pele"],
+  ["Corte degradê","degrade"], ["Cabelo e barba","combo"],
+  ["Barba","barba"], ["Corte clássico","cover"],
+]);
+function previewCatalog() {
+  show("Visão do cliente", '<div class="clientPreview">' +
+    document.querySelector(".shop").outerHTML +
+    document.querySelector(".catalog").outerHTML + '</div>');
+  modal.querySelector(".clientPreview").addEventListener("click", e => {
+    if (e.target.closest("button")) modal.close();
+  }, true);
+  modal.querySelector(".bar button").setAttribute("aria-label", "Fechar prévia");
+  modal.scrollTop = 0;
+}
 function experience() {
   let el = document.querySelector("article");
   if (mode === 1) {
-    el.innerHTML = `<div class=shop style="background-image:linear-gradient(90deg,#0a241fe8,#10262044),url(${firms[b].type === "Barbearia" ? "barber" : "salon"}.jpg)"><span>VITRINE • ${firms[b].type.toUpperCase()}</span><h1>${esc(businesses[b])}</h1>Centro · Atendimento das 9h às 19h<button class=primary onclick="switchTo(2)">${I("message-circle")} Conversar no WhatsApp</button></div><section><h2>Escolha um serviço</h2><p>Agendamento pelo WhatsApp simulado</p>${D.services.map(([n, v, t], i) => `<button class=row onclick="mode=2;talk(D.services[${i}][0])"><span class=tile>${I(b ? "flower-2" : "scissors")}</span><span class=grow>${n}<small>${t} min</small></span>${money(v)}<span class=tag>Agendar</span></button>`).join("")}</section>`;
+    el.innerHTML = `<button class="link previewLink" onclick="previewCatalog()">Ver como cliente →</button><div class=shop style="background-image:linear-gradient(90deg,#0a241fe8,#10262044),url(${firms[b].type === "Barbearia" ? "barber" : "salon"}.jpg)"><span>VITRINE • ${firms[b].type.toUpperCase()}</span><h1>${esc(businesses[b])}</h1>Centro · Atendimento das 9h às 19h<button class=primary onclick="switchTo(2)">${I("message-circle")} Conversar no WhatsApp</button></div><section class=catalog><h2>Escolha um serviço</h2><p>Fotos ilustrativas · Reserva simulada</p>
+    <div class=services>${D.services.map(([name, price, minutes], i) => {
+      const photo = servicePhotos.get(name) || (firms[b].type === "Barbearia" ? "barber" : "salon");
+      return `<button class=service onclick="mode=2;talk(D.services[${i}][0])">
+        <img src="/${photo}.jpg" alt="">
+        <span class=details><strong>${esc(name)}</strong><small>${minutes} min</small>
+        <span class=cost>${money(price)} <span>Agendar →</span></span></span>
+      </button>`;
+    }).join("")}</div></section>`;
     return;
   }
   let owner = mode === 3,
-    c = guest(),
+    c = owner ? null : guest(),
     log = owner
       ? (D.owner ??= [
           [
@@ -561,13 +585,13 @@ function render() {
  <div id=daily>${agenda()}</div></div>`
  }</div>` +
     "</div>";
-  if (!page && !mode && !localStorage["guide3" + b]) startTour();
+  if (!page && !mode && !localStorage["guide4" + b]) startTour();
 }
 function more() {
   show(
     "Mais opções",
     [
-      "Minha vitrine",
+      "Minha vitrine · visão do cliente",
       "Testar como cliente",
       "Meus clientes",
       "Serviços e preços",
@@ -608,28 +632,13 @@ function toggleBot() {
   }
 }
 const steps = [
-  [
-    "hero",
-    "Comece pelo WhatsApp",
-    "Toque em “Testar conversa” e peça a agenda de hoje. É uma simulação, sem envio de mensagens reais.",
-  ],
-  [
-    "inbox",
-    "Quem precisa de você?",
-    "Abra as mensagens e escolha um cliente para responder. O contador diminui quando você envia a resposta.",
-  ],
-  [
-    "newBooking",
-    "Marque um horário",
-    "Para agendar por telefone ou no balcão, toque em Agendar e escolha o serviço, a data e o horário.",
-  ],
-  [
-    "daily",
-    "Confira o dia",
-    "Toque em uma reserva para confirmar, mudar o horário ou cancelar. Em Mais você encontra a vitrine e os serviços.",
-  ],
+  ["Início", "Como está seu dia?", "Confira as reservas e a receita prevista. Se alguém pedir um horário no balcão, toque em Agendar para incluir na mesma agenda."],
+  ["Agenda", "Cabe mais um atendimento?", "Veja a duração dos serviços antes de prometer um horário. Toque em uma reserva para confirmar, remarcar ou cancelar."],
+  ["Mensagens", "Quem ficou esperando?", "Veja as conversas pendentes e responda no intervalo. Assim você retoma cada pedido sem precisar procurar a última mensagem."],
+  ["WhatsApp", "Surgiu um imprevisto?", "Na conversa simulada, consulte a agenda de amanhã ou bloqueie um horário. Você decide antes de confirmar a mudança."],
+  ["Mais", "Quanto custa e quanto tempo leva?", "Em Mais, abra Minha vitrine e toque em Ver como cliente. As fotos, os preços e a duração ajudam a escolher sem esperar sua resposta."],
 ];
-let target, step;
+let target, step, tourTimer, paused;
 const tip = document.createElement("div");
 tip.id = "guide";
 tip.role = "dialog";
@@ -638,67 +647,83 @@ tip.setAttribute("aria-labelledby", "tiptitle");
 tip.hidden = true;
 document.body.append(tip);
 function startTour() {
-  localStorage["guide3" + b] = "seen";
-  if (page || mode) go(0);
+  localStorage["guide4" + b] = "seen";
   root.inert = true;
   step = 0;
+  paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  tip.innerHTML = `<div class=spread><b id=guideCount></b><button class=link onclick="finishGuide()">Pular guia</button></div>
+    <progress max="5" aria-label="Progresso do guia"></progress>
+    <div aria-live="polite" aria-atomic="true"><h2 id=tiptitle></h2><p></p></div>
+    <div class=guideActions><button onclick="guideStep(-1)">Voltar</button>
+    <button onclick="toggleTour()"></button><button class=cta onclick="guideStep(1)"></button></div>`;
+  tip.hidden = false;
   guideStep(0);
+  tip.querySelector(".link").focus({ preventScroll:true });
+}
+function toggleTour() {
+  paused = !paused;
+  scheduleStep();
+}
+function scheduleStep() {
+  clearTimeout(tourTimer);
+  const control = tip.querySelector(".guideActions button:nth-child(2)");
+  control.hidden = step === steps.length - 1;
+  control.textContent = paused ? "Continuar" : "Pausar";
+  if (!paused && !control.hidden && !document.hidden)
+    tourTimer = setTimeout(() => guideStep(1), 12000);
 }
 function guideStep(delta) {
-  target?.classList.remove("focusTip");
-  step += delta;
-  if (step >= steps.length) {
-    finishGuide();
-    return;
-  }
-  let [id, title, desc] = steps[step];
-  target = document.getElementById(id);
-  if (id === "daily") target = target.querySelector(".bar");
+  if (tip.hidden) return;
+  step = Math.max(0, step + delta);
+  if (step === steps.length) return finishGuide();
+  if (step === 4) switchTo(1);
+  else if (step === 3) switchTo(3);
+  else go(step);
+  target = document.querySelector(".dock .current");
   target.classList.add("focusTip");
-  tip.innerHTML = `<div class=spread><b>Guia rápido · ${step + 1} de 4</b><button class=link onclick="finishGuide()">Pular guia</button></div><h2 id=tiptitle>${title}</h2><p>${desc}</p><div class=spread>${step ? '<button onclick="guideStep(-1)">Voltar</button>' : "<span></span>"}<button class=cta onclick="guideStep(1)">${step === 3 ? "Concluir" : "Próximo"} ${I("arrow-right")}</button></div>`;
-  tip.hidden = false;
+  const [name, title, desc] = steps[step];
+  tip.querySelector("#guideCount").textContent = (step + 1) + " de 5 · " + name;
+  tip.querySelector("progress").value = step + 1;
+  tip.querySelector("h2").textContent = title;
+  tip.querySelector("p").textContent = desc;
+  tip.querySelector(".guideActions button").disabled = !step;
+  tip.querySelector(".cta").textContent = step === 4 ? "Explorar vitrine" : "Próximo";
+  tip.scrollTop = 0;
+  scheduleStep();
   placeTip();
-  tip.querySelector(".cta").focus({ preventScroll: true });
+  if (!tip.contains(document.activeElement)) tip.querySelector(".cta").focus({preventScroll:true});
 }
 function placeTip() {
-  if (tip.hidden) return;
-  let r = target.getBoundingClientRect(),
-    h = tip.offsetHeight;
-  if (
-    r.top < 8 ||
-    (r.bottom + h + 24 > innerHeight && r.top < h + 24) ||
-    r.bottom > innerHeight - 8
-  ) {
-    scrollBy(0, r.top - 10);
-    r = target.getBoundingClientRect();
-  }
-  tip.style.top =
-    Math.max(
-      6,
-      Math.min(
-        innerHeight - h - 8,
-        r.bottom + h + 20 <= innerHeight || r.top < h + 20
-          ? r.bottom + 12
-          : r.top - h - 12,
-      ),
-    ) + "px";
-  tip.style.left =
-    Math.max(
-      8,
-      Math.min(
-        innerWidth - tip.offsetWidth - 8,
-        r.left + r.width / 2 - tip.offsetWidth / 2,
-      ),
-    ) + "px";
+  if (tip.hidden || !target) return;
+  const r = target.getBoundingClientRect();
+  const above = r.top > innerHeight - r.bottom;
+  tip.style.maxHeight = Math.max(100, (above ? r.top : innerHeight - r.bottom) - 24) + "px";
+  tip.style.top = (above ? r.top - tip.offsetHeight - 14 : r.bottom + 14) + "px";
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8,
+    r.left + (r.width - tip.offsetWidth) / 2)) + "px";
 }
 function finishGuide() {
+  clearTimeout(tourTimer);
   target?.classList.remove("focusTip");
   tip.hidden = true;
   root.inert = false;
   scrollTo(0, 0);
-  document.querySelector("#hero button")?.focus({ preventScroll: true });
+  document.querySelector(".dock .current")?.focus({preventScroll:true});
 }
+document.addEventListener("visibilitychange", () => {
+  if (!tip.hidden) scheduleStep();
+});
+new ResizeObserver(placeTip).observe(tip);
 addEventListener("resize", placeTip);
 addEventListener("keydown", (e) => {
-  if (!tip.hidden && e.key === "Escape") finishGuide();
+  if (tip.hidden) return;
+  if (e.key === "Escape") finishGuide();
+  else if (e.key === "Tab") {
+    const buttons = tip.querySelectorAll("button:not(:disabled):not([hidden])");
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (document.activeElement === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
 });

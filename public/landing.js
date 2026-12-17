@@ -7,7 +7,7 @@ const scenarios = [
     "agenda",
     "Agenda com horários, clientes, duração e situação de cada reserva",
     "Abrir agenda",
-    "inside(0)",
+    "inside(1)",
   ],
   [
     "messages-square",
@@ -27,7 +27,7 @@ const scenarios = [
     "vitrine",
     "Vitrine do Studio Flor com preços e botão de agendamento",
     "Testar como cliente",
-    "tryShop(1)",
+    "inside(4)",
   ],
   [
     "message-circle",
@@ -41,14 +41,16 @@ const scenarios = [
   ],
 ];
 function panelDemo() {
-  show("Conheça o painel da loja", `<p>Escolha um exemplo e explore como se fosse o responsável. Abra a agenda, responda a uma mensagem ou toque em “Ver guia”. Use apenas dados fictícios.</p>
+  show("Conheça o painel da loja", `<p>Escolha um exemplo e explore como se fosse o responsável. O guia automático mostra cada aba. Pause ou pule quando quiser. Use apenas dados fictícios.</p>
   <div class=audience><button onclick="inside(0,0)">Barbearia ${I("arrow-right")}</button>
   <button onclick="inside(0,1)">Salão e estética ${I("arrow-right")}</button></div>`);
 }
 function inside(n, store = 1) {
+  if (n === 0) return tryShop(store);
   if (openStore(store)) {
     finishGuide();
-    if (n === 3) switchTo(3);
+    if (n === 4) switchTo(1);
+    else if (n === 3) switchTo(3);
     else go(n);
   }
 }
@@ -65,10 +67,7 @@ function chooseType(i, plan) {
   document.querySelector("#accountForm [name=type]").selectedIndex = i;
 }
 function tryShop(i) {
-  if (openStore(i)) {
-    finishGuide();
-    switchTo(1);
-  }
+  if (openStore(i) && tip.hidden) startTour();
 }
 function scenario(i) {
   const [icon, name, title, body, pic, alt, label, action] = scenarios[i];
@@ -124,7 +123,7 @@ function landing(h) {
  <article><b>14h · Em atendimento</b><h3>“Ainda dá para ir hoje?”</h3><p>Na simulação, o cliente escolhe um serviço e vê os horários que cabem na agenda. Ao confirmar, a reserva aparece no painel da loja. Você pode conferir no intervalo.</p></article>
  <article><b>18h · Fechando a loja</b><h3>“Quem ficou sem resposta?”</h3><p>Abra as mensagens pendentes e retome a conversa de onde parou. Se o pedido exigir atenção especial, assuma o atendimento pessoalmente.</p></article>
  </div><button class=cta onclick="panelDemo()">Explorar o painel da loja ${I("arrow-right")}</button></div>
- <div class="wrap block" id=disponibilidade><b class=kicker>DISPONIBILIDADE ATUAL</b><h2>Já funciona para o meu negócio?</h2><p>Nesta fase, o teste está disponível apenas para barbearias, salões de beleza e clínicas de estética. Escolha o seu segmento e faça uma reserva como se fosse cliente.</p>
+ <div class="wrap block" id=disponibilidade><b class=kicker>DISPONIBILIDADE ATUAL</b><h2>Já funciona para o meu negócio?</h2><p>Nesta fase, o teste está disponível apenas para barbearias, salões de beleza e clínicas de estética. Escolha seu segmento para conhecer o painel em cinco passos. No final, teste uma reserva como cliente.</p>
  <div class=segments><section><img src="cover.jpg" loading=lazy alt="Cliente em uma barbearia"><div><h3>Barbearias</h3><p>Um cliente quer cabelo e barba antes de sair do trabalho. Veja como reservar o tempo do combo sem interromper o corte.</p><button class=cta onclick="tryShop(0)">Testar barbearia ${I("arrow-right")}</button></div></section>
  <section><img src="pele.jpg" loading=lazy alt="Atendimento de estética facial"><div><h3>Salões de beleza e clínicas de estética</h3><p>Uma escova, um design de sobrancelhas e uma limpeza de pele têm durações diferentes. Teste como cada serviço ocupa a agenda.</p><button class=cta onclick="tryShop(1)">Testar beleza e estética ${I("arrow-right")}</button></div></section></div></div>
  <div class=calc id=retorno><div class="wrap block"><div><b class=kicker>SIMULADOR DE VENDAS</b><h2>Quanto vale uma mensagem respondida a tempo?</h2><p>Ajuste os valores para estimar a receita de reservas extras em um mês.</p>
@@ -137,7 +136,7 @@ function landing(h) {
  <div class="wrap block faq" id=duvidas><h2>Antes de começar</h2>${[
    [
      "Preciso cadastrar minha empresa para ver o painel?",
-     "Não. Toque em Ver demo do painel e escolha uma loja de exemplo. O botão Ver guia apresenta as principais funções em quatro passos.",
+     "Não. Toque em Ver demo do painel e escolha uma loja de exemplo. O botão Ver guia apresenta as principais funções em cinco passos.",
    ],
    [
      "O teste envia mensagens para clientes reais?",

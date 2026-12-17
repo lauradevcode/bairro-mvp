@@ -1280,3 +1280,50 @@ html:has(#sideMenu[open]) {overflow:hidden}
   @keyframes slideMenu {from {transform:translateX(100%)} to {transform:translateX(0)}}
 }
 .waContact svg {width:30px;height:30px}
+
+#guide {width:min(360px, calc(100vw - 16px)); padding:16px; overscroll-behavior:contain}
+#guide progress {display:block; width:100%; height:5px; accent-color:#147259}
+#guide h2 {font-size:21px; line-height:1.15; letter-spacing:-.6px}
+#guide p {font-size:15px; line-height:1.45}
+#guide button {justify-content:center; min-height:44px; font-size:14px; padding:8px}
+#guide button[hidden] {display:none}
+#guide button:disabled {opacity:.4;cursor:default}
+.guideActions {display:flex; justify-content:space-between; align-items:center;gap:4px; flex-wrap:wrap}
+.guideActions .cta {flex:1}
+.dock .focusTip {background:#d3fae6;color:#074433;box-shadow:0 0 0 3px #47d792,0 0 0 300vmax #041d1940}
+.services {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.catalog .service {display:flex; flex-direction:column; align-items:stretch;gap:0;overflow:hidden;border:1px solid #d5e4db;border-radius:16px;text-align:left;padding:0}
+.catalog .service:hover {border-color:#16775a}
+.service img {width:100%;aspect-ratio:1.5;object-fit:cover}
+.service .details {display:flex;flex-direction:column;flex:1;padding:14px;gap:6px}
+.service strong {font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.service small {font-weight:500}
+.service .cost {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;font-weight:800;color:#095640}
+.cost span {font-size:13px;border-radius:9px;padding:8px;background:#dcf7eb}
+@media(max-width:1000px){.services{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .catalog .services {grid-template-columns:1fr;gap:10px}
+  .catalog .service {display:grid;grid-template-columns:31% 1fr}
+  .service img {height:100%;min-height:106px;aspect-ratio:auto}
+  .service .details {padding:10px;gap:3px}
+  .service .cost {font-size:14px;padding-top:3px}
+  .cost span {font-size:12px;padding:5px}
+  .service strong {font-size:15px}
+  .shop + section.catalog {padding:12px}
+}
+@media(max-height:500px){
+  #guide {padding:8px 14px;width:min(470px,96vw)}
+  #guide h2 {margin:5px 0;font-size:18px}
+  #guide p {font-size:14px}
+}
+.workspace .previewLink {margin:0 0 14px auto;min-height:44px;padding:10px 14px;background:#dff7eb}
+#modal:has(.clientPreview) {width:min(450px,96vw);padding:14px;max-height:94dvh}
+.clientPreview .services {grid-template-columns:1fr}
+.clientPreview .service {display:grid;grid-template-columns:30% 1fr}
+.clientPreview .service img {height:100%;aspect-ratio:auto}
+.clientPreview .shop {padding:16px;min-height:190px}
+.clientPreview .shop h1 {font-size:24px}
+.clientPreview .catalog {padding:10px}
+.clientPreview .details {padding:9px}
+.clientPreview .cost span {padding:5px}
+.workspace .dock button {transition:background-color .22s}

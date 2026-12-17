@@ -1,4 +1,11 @@
 const files = [
+  "escova.jpg",
+  "corte.jpg",
+  "sobrancelhas.jpg",
+  "degrade.jpg",
+  "combo.jpg",
+  "barba.jpg",
+
   "landing.js",
   "site.js",
   "access.js",
@@ -37,7 +44,7 @@ const files = [
 ];
 self.skipWaiting();
 self.oninstall = (e) =>
-  e.waitUntil(caches.open("bairro21").then((c) => c.addAll(files)));
+  e.waitUntil(caches.open("bairro22").then((c) => c.addAll(files)));
 self.onactivate = (e) => e.waitUntil(clients.claim());
 self.onfetch = (e) => {
   if (
@@ -47,7 +54,7 @@ self.onfetch = (e) => {
     return;
   e.respondWith(
     fetch(e.request).catch(() =>
-      caches.open("bairro21").then((c) => c.match(e.request)),
+      caches.open("bairro22").then((c) => c.match(e.request)),
     ),
   );
 };
