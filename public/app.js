@@ -531,7 +531,7 @@ function autoReply(c, q) {
 }
 function roleBar() {
   if (merchant)
-    return `<div class=rolebar><b>Bairro</b><span style="font-size:13px" role=status id=syncStatus>${esc(syncLabel)}</span><button class=primary onclick="exitAccount()">Sair</button></div>`;
+    return `<div class=rolebar><b class="word flex"><img src="/192.png?v=loja" width=32 alt="">Bairro</b><span style="font-size:13px" role=status id=syncStatus>${esc(syncLabel)}</span><button class=primary onclick="exitAccount()">Sair</button></div>`;
   return `<div class=rolebar>${logo}<a href="#inicio">Sair</a></div>`;
 }
 function render() {

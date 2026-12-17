@@ -18,7 +18,7 @@ async function signOut() {
 }
 async function startAdmin() {
   document.title = "Bairro • Acesso dos sócios";
-  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png" alt="">Bairro</a><h1>Área dos sócios</h1><p>Entre com sua conta individual.</p><form id=gate method=post><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar no painel</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button><a href="/">← Voltar ao site</a></section></div>`;
+  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png?v=loja" alt="">Bairro</a><h1>Área dos sócios</h1><p>Entre com sua conta individual.</p><form id=gate method=post><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar no painel</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button><a href="/">← Voltar ao site</a></section></div>`;
   const form = document.getElementById("gate"),
     message = form.querySelector("p"),
     button = form.querySelector("button");

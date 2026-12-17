@@ -10,13 +10,13 @@ const files = [
   "./",
   "men6.jpg",
   "app.js",
-  "192.png",
+  "192.png?v=loja",
   "index.html",
   "icons.js",
   "men3.jpg",
   "women4.jpg",
   "manifest.webmanifest",
-  "512.png",
+  "512.png?v=loja",
   "women5.jpg",
   "women2.jpg",
   "men5.jpg",
@@ -31,7 +31,7 @@ const files = [
 ];
 self.skipWaiting();
 self.oninstall = (e) =>
-  e.waitUntil(caches.open("bairro16").then((c) => c.addAll(files)));
+  e.waitUntil(caches.open("bairro17").then((c) => c.addAll(files)));
 self.onactivate = (e) => e.waitUntil(clients.claim());
 self.onfetch = (e) => {
   if (
@@ -41,7 +41,7 @@ self.onfetch = (e) => {
     return;
   e.respondWith(
     fetch(e.request).catch(() =>
-      caches.open("bairro16").then((c) => c.match(e.request)),
+      caches.open("bairro17").then((c) => c.match(e.request)),
     ),
   );
 };

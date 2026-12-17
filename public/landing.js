@@ -70,7 +70,7 @@ function landing(h) {
  <h1>Mãos ocupadas.<br><em>Agenda em dia.</em></h1>
  <p>Enquanto você atende na cadeira, o Bairro responde no WhatsApp, informa preços e confirma horários na sua agenda.</p>
  <div class=flex><button class=primary onclick="demo()">Testar uma reserva ${I("arrow-right")}</button><a href="#beneficios">Como funciona ↓</a></div><small>Demonstração gratuita, sem cadastro ou cartão.</small></div>
- <div class=thread><div class=flex><img src=192.png width=34 alt=""><div class=grow><b>Bairro Assistente</b><small>Conversa simulada</small></div><button onclick="replay()">Rever ↻</button></div><div class=sequence></div></div></div></div>
+ <div class=thread><div class=flex><img src=192.png?v=loja width=34 alt=""><div class=grow><b>Bairro Assistente</b><small>Conversa simulada</small></div><button onclick="replay()">Rever ↻</button></div><div class=sequence></div></div></div></div>
  <div class=strip>${["Atendimento 24h", "Agenda integrada", "Vitrine digital", "Controle pelo celular"].map((s, i) => "<span class=flex>" + I(["message-circle", "calendar-check", "flower-2", "sparkles"][i]) + s + "</span>").join("")}</div>
  <div class="wrap block" id=beneficios><b class=kicker>NA ROTINA DA SUA LOJA</b><h2>O que você quer resolver primeiro?</h2><div class=choose>${["Atender clientes", "Organizar horários", "Divulgar serviços"].map((n, i) => '<button onclick="scenario(' + i + ')">' + I(scenarios[i][0]) + n + "</button>").join("")}</div><div class=stage aria-live=polite></div></div>
  <div class=calc id=retorno><div class="wrap block"><div><b class=kicker>SIMULADOR DE VENDAS</b><h2>Quanto vale uma mensagem respondida a tempo?</h2><p>Ajuste os valores para estimar a receita de reservas extras em um mês.</p>
