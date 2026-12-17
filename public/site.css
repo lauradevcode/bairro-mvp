@@ -367,7 +367,7 @@ dialog p {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 959px) {
   .rail {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -690,7 +690,6 @@ a,
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .visible,
   .stage > *,
   .screen,
   .desk,
@@ -821,5 +820,188 @@ a,
   }
   .landing .thread button {
     font-size: 11px;
+  }
+}
+
+.finish button:not(.primary) {
+  background: #fff;
+  color: #103a31;
+}
+.finish button:not(.primary):is(:hover, :focus-visible) {
+  background: #e1f5e7;
+  color: #09382c;
+}
+:focus-visible {
+  outline: 3px solid #197354;
+  outline-offset: 3px;
+}
+:is(.finish, .cover, .rail, .calc, #hero) :focus-visible {
+  outline-color: #a3f1c9;
+}
+.landing .faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.faq summary::after {
+  transition: transform 0.24s;
+}
+.faq details[open] summary::after {
+  content: "+";
+  transform: rotate(45deg);
+}
+#gross {
+  transform-origin: left center;
+}
+.workspace :is(h1, h2, b),
+.desk h1,
+.contact,
+.shop,
+.log,
+.row {
+  overflow-wrap: anywhere;
+}
+.workspace header .flex,
+.row > span,
+.contact > div {
+  min-width: 0;
+}
+.workspace header .link {
+  flex: none;
+}
+.workspace header {
+  height: auto;
+  min-height: 68px;
+  padding: 10px 0;
+}
+dialog {
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+dialog .spread,
+.chips,
+.phone form {
+  min-width: 0;
+}
+button {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:active {
+    transform: scale(0.97);
+  }
+  .dock .current svg,
+  .chips button:active svg {
+    animation: arrive 0.3s ease-out;
+  }
+  .log .bubble:last-child {
+    animation: arrive 0.32s ease-out;
+  }
+  .desk .bars > div > div {
+    transform-origin: bottom;
+    animation: growBar 0.52s ease-out;
+  }
+  @keyframes growBar {
+    from {
+      transform: scaleY(0.05);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+}
+@media (max-width: 1060px) {
+  .landing .top {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 7px;
+  }
+  .landing .top nav {
+    display: flex;
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+    font-size: clamp(11px, 3.3vw, 14px);
+  }
+  .top nav a {
+    padding: 12px 0;
+  }
+  .landing :is(.block, .calc) {
+    scroll-margin-top: 110px;
+  }
+}
+@media (max-width: 959px) {
+  .rail button {
+    white-space: normal;
+    min-width: 0;
+    font-size: clamp(10px, 2.9vw, 13px);
+  }
+  .workspace .dock button {
+    min-height: 48px;
+  }
+  .workspace input,
+  .workspace select,
+  dialog input,
+  dialog select,
+  .desk input {
+    font-size: 16px;
+  }
+  .desk .bars {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 420px) {
+  .landing .pitch .flex,
+  .workspace .welcome,
+  .desk .title .flex,
+  dialog .spread {
+    flex-wrap: wrap;
+  }
+  .landing .thread .flex {
+    flex-wrap: nowrap;
+  }
+  .finish .flex button {
+    width: 100%;
+    justify-content: center;
+  }
+  .workspace .row small {
+    line-height: 1.35;
+  }
+  .workspace .chips button,
+  .desk .rail button,
+  .workspace .link {
+    min-height: 42px;
+  }
+  .desk .bars b {
+    display: block;
+    line-height: 1.25;
+  }
+  .workspace .dock button {
+    font-size: clamp(10px, 2.8vw, 12px);
+  }
+}
+@media (max-height: 500px) {
+  .landing .mast {
+    position: static;
+  }
+  .landing :is(.block, .calc) {
+    scroll-margin-top: 0;
+  }
+  #guide {
+    max-height: 85dvh;
+    overflow: auto;
+    padding: 12px;
+  }
+  #guide p {
+    margin: 5px 0;
+  }
+  .workspace .dock button {
+    flex-direction: row;
+    min-height: 36px;
+  }
+  .workspace .dock svg {
+    display: none;
   }
 }

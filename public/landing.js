@@ -62,6 +62,7 @@ function replay() {
   const el = document.querySelector(".sequence");
   el.innerHTML = `<div class=bubble>Tem horário pra corte hoje?</div><div class="bubble out">Às 18h, por R$ 55. Posso reservar?</div><div class=bubble>Sim, por favor!</div><div class=confirmed>${I("calendar-check")} Corte confirmado · 18h</div>`;
 }
+let reveals;
 function landing(h) {
   root.innerHTML = `<div class=landing>
  <div class=mast><div class="wrap top spread">${logo}<nav><a href="#beneficios">Como funciona</a><a href="#retorno">Simulador</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav><div class=flex><button onclick="login()">Entrar</button><button class=cta onclick="signup(0)">Começar agora ${I("arrow-right")}</button></div></div></div>
@@ -105,6 +106,14 @@ function landing(h) {
   replay();
   scenario(0);
   estimate();
+  for (const slider of [ticket, extra])
+    slider.addEventListener("change", () => {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        gross.animate(
+          [{ transform: "scale(.96)" }, { transform: "scale(1)" }],
+          { duration: 240, easing: "ease-out" },
+        );
+    });
   document
     .querySelectorAll('.landing a[href^="#"]:not([href="#admin"])')
     .forEach(
@@ -113,26 +122,48 @@ function landing(h) {
           e.preventDefault();
           let id = a.hash.slice(1);
           history.replaceState(null, "", a.hash);
-          document
-            .getElementById(id)
-            ?.scrollIntoView({
-              behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-                ? "instant"
-                : "smooth",
-            });
+          document.getElementById(id)?.scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+              ? "instant"
+              : "smooth",
+          });
           if (id === "inicio") scrollTo(0, 0);
         }),
     );
-  const observer = new IntersectionObserver((entries) =>
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add("visible");
-        observer.unobserve(e.target);
-      }
-    }),
-  );
-  document
-    .querySelectorAll(".block,.finish")
-    .forEach((el) => observer.observe(el));
+  reveals?.disconnect();
+  if (
+    "IntersectionObserver" in window &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    reveals = new IntersectionObserver(
+      (entries, observer) => {
+        let order = 0;
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          if (!target.isConnected || target.contains(document.activeElement))
+            continue;
+          target.animate(
+            [
+              { opacity: 0, transform: "translateY(22px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            {
+              duration: 540,
+              delay: Math.min(order++, 3) * 85,
+              easing: "cubic-bezier(.2,.75,.25,1)",
+              fill: "backwards",
+            },
+          );
+        }
+      },
+      { rootMargin: "0px 0px -5% 0px" },
+    );
+    document
+      .querySelectorAll(
+        ".strip span, .block > h2, .block > p, .choose button, .stage, .calc .block > div, .price section, .faq details, .finish h2, .finish button",
+      )
+      .forEach((el) => reveals.observe(el));
+  }
   document.getElementById(h)?.scrollIntoView();
 }

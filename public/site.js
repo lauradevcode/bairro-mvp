@@ -133,7 +133,7 @@ function demo() {
 function login() {
   show(
     "Entrar no meu negócio",
-    `<p>Login de demonstração. Use o e-mail da loja cadastrada neste navegador e o código de teste 1234.</p><br><form onsubmit="event.preventDefault();enter(this)"><label>E-mail<input type=email name=email value="loja1@example.com" required></label><label>Código de teste<input name=pin required inputmode=numeric maxlength=4></label><p id=warning></p><button class=cta>Entrar</button></form><button class=link onclick="signup(0)">Cadastrar minha empresa</button>`,
+    `<p>Login de demonstração. Use o e-mail da loja cadastrada neste navegador e o código de teste 1234.</p><br><form onsubmit="event.preventDefault();enter(this)"><label>E-mail<input type=email name=email value="loja1@example.com" required></label><label>Código de teste<input name=pin required inputmode=numeric maxlength=4></label><p id=warning></p><button class=cta>Entrar</button></form><button class=link onclick="signup(0)">Cadastrar minha empresa</button><a class="row spread" href="#admin">Área dos sócios · Administração ${I("arrow-right")}</a>`,
   );
 }
 function enter(f) {
