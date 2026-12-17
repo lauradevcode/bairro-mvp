@@ -107,7 +107,7 @@ function accountDialog(action, plan = 0, email = "") {
  ${
    create
      ? `<label>Empresa<input name=name maxlength=70 required></label><label>Responsável<input name=owner maxlength=70 required></label>
- <label>Segmento<select name=type><option>Barbearia</option><option>Salão e estética</option></select></label>
+ <label>Segmento<select name=type><option>Barbearia</option><option value="Salão e estética">Salão de beleza ou clínica de estética</option></select></label>
  <label>Plano simulado<select name=plan>${tier.map((n, i) => "<option value=" + i + " " + (i === plan ? "selected" : "") + ">" + n + "</option>").join("")}</select></label>`
      : ""
  }

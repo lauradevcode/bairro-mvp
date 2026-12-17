@@ -1,5 +1,5 @@
 const logo =
-    '<a class="word flex" href="#inicio"><img src=192.png?v=loja width=37>Bairro</a>',
+    '<a class="word flex" href="#inicio"><img src=192.png?v=loja width=37>Bairro.IA</a>',
   plans = [149, 199],
   tier = ["Essencial", "Equipe"],
   partners = ["Sócio 1", "Sócio 2", "Sócio 3"];

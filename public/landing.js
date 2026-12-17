@@ -1,37 +1,63 @@
 const scenarios = [
   [
-    "message-circle",
-    "Responda enquanto trabalha",
-    "A assistente informa preços e oferece horários que cabem na agenda. Se alguém pedir ajuda, você assume a conversa.",
-    "Quanto custa cabelo e barba?",
-    "O combo sai por R$ 85 e leva uma hora. Tenho um horário às 18h. Quer reservar?",
-    "Experimentar uma reserva",
-    "demo()",
+    "calendar-check",
+    "Agenda",
+    "Dois pedidos para o mesmo horário?",
+    "Antes de confirmar, confira o tempo de cada serviço e as reservas do dia. Se os horários se cruzarem, o Bairro.IA avisa e pede outra opção.",
+    "agenda",
+    "Agenda com horários, clientes, duração e situação de cada reserva",
+    "Abrir agenda",
+    "inside(0)",
   ],
   [
-    "calendar-check",
-    "Controle o dia pelo celular",
-    "Veja sua agenda e bloqueie horários pelo WhatsApp. Mudanças no expediente precisam da sua confirmação.",
-    "Amanhã vou sair às 16h.",
-    "Posso bloquear novas reservas a partir das 16h e manter os compromissos existentes?",
-    "Testar como dono",
-    "tryOwner()",
+    "messages-square",
+    "Mensagens",
+    "Quem ainda espera uma resposta?",
+    "No intervalo entre atendimentos, abra as conversas pendentes. Veja a última pergunta e responda pessoalmente quando o cliente precisar de você.",
+    "mensagens",
+    "Caixa de entrada com três mensagens pendentes",
+    "Responder no simulador",
+    "inside(2)",
   ],
   [
     "flower-2",
-    "Transforme visitas em pedidos",
-    "Coloque sua vitrine na bio do Instagram. O cliente escolhe o serviço, confere o preço e já começa a conversar.",
-    "Vi a escova na sua vitrine. Tem vaga amanhã?",
-    "A escova custa R$ 70 e leva 45 minutos. Você prefere de manhã ou à tarde?",
-    "Ver a vitrine do salão",
+    "Vitrine",
+    "Chega de mandar a tabela de preços toda vez.",
+    "Reúna serviços, valores e duração em uma única página. O cliente escolhe o que quer e já começa a conversa com o serviço definido.",
+    "vitrine",
+    "Vitrine do Studio Flor com preços e botão de agendamento",
+    "Testar como cliente",
     "tryShop(1)",
   ],
+  [
+    "message-circle",
+    "Assistente",
+    "Precisa sair mais cedo amanhã?",
+    "Experimente pedir à assistente que bloqueie horários pelo celular. Ela pede sua confirmação e mantém as reservas já marcadas.",
+    "assistente",
+    "Demonstração da conversa do dono com a assistente e resumo do dia",
+    "Testar como dono",
+    "inside(3)",
+  ],
 ];
-function tryOwner() {
-  if (openStore(0)) {
+function inside(n) {
+  if (openStore(1)) {
     finishGuide();
-    switchTo(3);
+    if (n === 3) switchTo(3);
+    else go(n);
   }
+}
+function audience(plan = 0) {
+  show(
+    "Qual é o seu negócio?",
+    `<p>O Bairro.IA está disponível para teste em dois grupos. A escolha do plano não gera cobrança.</p><div class=audience>
+ <button onclick="chooseType(0,${plan})">Barbearias ${I("arrow-right")}</button>
+ <button onclick="chooseType(1,${plan})">Salões de beleza e clínicas de estética ${I("arrow-right")}</button></div>`,
+  );
+}
+function chooseType(i, plan) {
+  signup(plan);
+  document.querySelector("#accountForm [name=type]").selectedIndex = i;
 }
 function tryShop(i) {
   if (openStore(i)) {
@@ -40,12 +66,12 @@ function tryShop(i) {
   }
 }
 function scenario(i) {
-  const [icon, title, body, q, a, label, action] = scenarios[i];
+  const [icon, name, title, body, pic, alt, label, action] = scenarios[i];
   document
     .querySelectorAll(".choose button")
     .forEach((el, j) => el.setAttribute("aria-pressed", i === j));
   document.querySelector(".stage").innerHTML =
-    `<div class=copy><h2>${title}</h2><p>${body}</p><button class=cta onclick="${action}">${label} ${I("arrow-right")}</button></div><div class=scene style="background-image:url(${i === 2 ? "salon" : "barber"}.jpg)"><div class=bubble>${q}</div><div class="bubble out">${a}</div></div>`;
+    `<div class=copy><b class=kicker>${name.toUpperCase()}</b><h2>${title}</h2><p>${body}</p><button class=cta onclick="${action}">${label} ${I("arrow-right")}</button></div><figure><img src="/tela-${pic}.png" alt="${alt}"><figcaption>Tela do Bairro.IA · Dados de demonstração</figcaption></figure>`;
 }
 function estimate() {
   const price = Number(ticket.value),
@@ -60,24 +86,27 @@ function estimate() {
 }
 function replay() {
   const el = document.querySelector(".sequence");
-  el.innerHTML = `<div class=bubble>Tem horário pra corte hoje?</div><div class="bubble out">Às 18h, por R$ 55. Posso reservar?</div><div class=bubble>Sim, por favor!</div><div class=confirmed>${I("calendar-check")} Corte confirmado · 18h</div>`;
+  el.innerHTML = `<div class=bubble>Tem horário hoje depois das 17h?</div><div class="bubble out">Tenho às 18h. Quer que eu reserve?</div><div class=bubble>Sim, por favor!</div><div class=confirmed>${I("calendar-check")} Horário confirmado · 18h</div>`;
 }
 let reveals;
 function landing(h) {
   root.innerHTML = `<div class=landing>
- <div class=mast><div class="wrap top spread">${logo}<nav><a href="#beneficios">Como funciona</a><a href="#retorno">Simulador</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav><div class=flex><button onclick="login()">Entrar</button><button class=cta onclick="signup(0)">Começar agora ${I("arrow-right")}</button></div></div></div>
- <div class=cover><div class="wrap pitch"><div><b class=kicker><i></i> BARBEARIAS • SALÕES • ESTÉTICA</b>
- <h1>Mãos ocupadas.<br><em>Agenda em dia.</em></h1>
- <p>Enquanto você atende na cadeira, o Bairro responde no WhatsApp, informa preços e confirma horários na sua agenda.</p>
- <div class=flex><button class=primary onclick="demo()">Testar uma reserva ${I("arrow-right")}</button><a href="#beneficios">Como funciona ↓</a></div><small>Demonstração gratuita, sem cadastro ou cartão.</small></div>
+ <div class=mast><div class="wrap top spread">${logo}<nav><a href="#beneficios">Por dentro</a><a href="#disponibilidade">Para quem</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav><div class=flex><button onclick="login()">Entrar</button><button class=cta onclick="audience()">Começar agora ${I("arrow-right")}</button></div></div></div>
+ <div class=cover><div class="wrap pitch"><div><b class=kicker><i></i> ATENDIMENTO PARA NEGÓCIOS DE BAIRRO</b>
+ <h1>Você cuida do cliente.<br><em>A gente cuida da agenda.</em></h1>
+ <p>Quando o celular toca no meio de um atendimento, quem responde? Veja como o Bairro.IA mostra preços e transforma uma conversa em horário marcado.</p>
+ <div class=flex><a class="primary startDemo" href="#disponibilidade">Testar uma reserva ${I("arrow-right")}</a><a href="#beneficios">Ver por dentro ↓</a></div><small>WhatsApp simulado · Sem cadastro ou cartão.</small></div>
  <div class=thread><div class=flex><img src=192.png?v=loja width=34 alt=""><div class=grow><b>Bairro Assistente</b><small>Conversa simulada</small></div><button onclick="replay()">Rever ↻</button></div><div class=sequence></div></div></div></div>
- <div class=strip>${["Atendimento 24h", "Agenda integrada", "Vitrine digital", "Controle pelo celular"].map((s, i) => "<span class=flex>" + I(["message-circle", "calendar-check", "flower-2", "sparkles"][i]) + s + "</span>").join("")}</div>
- <div class="wrap block" id=beneficios><b class=kicker>NA ROTINA DA SUA LOJA</b><h2>O que você quer resolver primeiro?</h2><div class=choose>${["Atender clientes", "Organizar horários", "Divulgar serviços"].map((n, i) => '<button onclick="scenario(' + i + ')">' + I(scenarios[i][0]) + n + "</button>").join("")}</div><div class=stage aria-live=polite></div></div>
+ <div class=strip>${["Mensagens", "Agenda integrada", "Vitrine digital", "Controle pelo celular"].map((s, i) => "<span class=flex>" + I(["message-circle", "calendar-check", "flower-2", "sparkles"][i]) + s + "</span>").join("")}</div>
+ <div class="wrap block" id=beneficios><b class=kicker>POR DENTRO DO BAIRRO.IA</b><h2>O dia da sua loja em uma só tela.</h2><p>Escolha uma função para ver a tela real e experimentar com dados de exemplo.</p><div class=choose>${scenarios.map(([icon, label], i) => `<button aria-controls="showcase" onclick="scenario(${i})">${I(icon)}${label}</button>`).join("")}</div><div class=stage id=showcase aria-live=polite></div></div>
+ <div class="wrap block" id=disponibilidade><b class=kicker>DISPONIBILIDADE ATUAL</b><h2>Já funciona para o meu negócio?</h2><p>Nesta fase, o teste está disponível apenas para barbearias, salões de beleza e clínicas de estética. Escolha o seu segmento e faça uma reserva como se fosse cliente.</p>
+ <div class=segments><section><img src="cover.jpg" loading=lazy alt="Cliente em uma barbearia"><div><h3>Barbearias</h3><p>Um cliente quer cabelo e barba antes de sair do trabalho. Veja como reservar o tempo do combo sem interromper o corte.</p><button class=cta onclick="tryShop(0)">Testar barbearia ${I("arrow-right")}</button></div></section>
+ <section><img src="pele.jpg" loading=lazy alt="Atendimento de estética facial"><div><h3>Salões de beleza e clínicas de estética</h3><p>Uma escova, um design de sobrancelhas e uma limpeza de pele têm durações diferentes. Teste como cada serviço ocupa a agenda.</p><button class=cta onclick="tryShop(1)">Testar beleza e estética ${I("arrow-right")}</button></div></section></div></div>
  <div class=calc id=retorno><div class="wrap block"><div><b class=kicker>SIMULADOR DE VENDAS</b><h2>Quanto vale uma mensagem respondida a tempo?</h2><p>Ajuste os valores para estimar a receita de reservas extras em um mês.</p>
  <label>Preço médio do serviço <b id=priceLabel></b><input id=ticket type=range min=20 max=350 step=5 value=65 oninput="estimate()"></label>
  <label>Reservas extras no mês <b id=qtyLabel></b><input id=extra type=range min=0 max=30 value=4 oninput="estimate()"></label></div>
  <div class=result><b>Receita bruta adicional estimada</b><strong id=gross></strong><p id=threshold></p><small>Exemplo hipotético, antes de custos e impostos. Não há garantia de novas reservas.</small><a href="#planos">Comparar planos ↓</a></div></div></div>
- <div class="wrap block price" id=planos><b class=kicker>PLANOS MENSAIS</b><h2>Você trabalha sozinho ou em equipe?</h2><p>Preços de teste. A contratação é simulada e não gera cobrança.</p><div class=shops>${plans.map((v, i) => `<section><h3>${tier[i]}</h3><p>${i ? "Para dividir o atendimento com a equipe." : "Para quem cuida de tudo sozinho."}</p><h2>${money(v)} <small>/ mês</small></h2>${[i ? "Até 3 usuários" : "1 usuário", "Atendimento e agenda pelo WhatsApp", "Vitrine com serviços e preços", "Histórico de clientes"].map((x) => "<div class=flex>" + I("check") + x + "</div>").join("")}<button class=cta onclick="signup(${i})">Escolher ${tier[i]} ${I("arrow-right")}</button></section>`).join("")}</div></div>
+ <div class="wrap block price" id=planos><b class=kicker>PLANOS MENSAIS</b><h2>Você trabalha sozinho ou em equipe?</h2><p>Para barbearias, salões de beleza e clínicas de estética. Preços de referência para o piloto, sem cobrança nesta etapa.</p><div class=shops>${plans.map((v, i) => `<section><h3>${tier[i]}</h3><p>${i ? "Para dividir o atendimento com a equipe." : "Para quem cuida de tudo sozinho."}</p><h2>${money(v)} <small>/ mês</small></h2>${[i ? "Até 3 usuários" : "1 usuário", "Agenda e simulação de WhatsApp", "Vitrine com serviços e preços", "Histórico de clientes"].map((x) => "<div class=flex>" + I("check") + x + "</div>").join("")}<button class=cta onclick="audience(${i})">Escolher ${tier[i]} ${I("arrow-right")}</button></section>`).join("")}</div></div>
  <div class="wrap block faq" id=duvidas><h2>Antes de começar</h2>${[
    [
      "Preciso trocar meu número?",
@@ -93,7 +122,7 @@ function landing(h) {
    ],
    [
      "Como funciona o teste?",
-     "Escolha uma das vitrines, um serviço e um horário. Confirme e confira a reserva no painel da loja. Os dados ficam neste navegador. Use apenas informações fictícias.",
+     "Escolha uma das vitrines, um serviço e um horário. Confirme e confira a reserva no painel da loja. Na demonstração, os dados ficam neste navegador. Use apenas informações fictícias.",
    ],
  ]
    .map(
@@ -101,7 +130,7 @@ function landing(h) {
        "<details><summary>" + q + "</summary><p>" + a + "</p></details>",
    )
    .join("")}</div>
- <div class="wrap finish"><h2>Faça a primeira reserva de teste.</h2><div class=flex><button class=primary onclick="tryShop(0)">Testar barbearia →</button><button onclick="tryShop(1)">Testar salão →</button></div></div>
+ <div class="wrap finish"><h2>Veja o caminho do cliente até a reserva.</h2><div class=flex><a class="primary startDemo" href="#disponibilidade">Escolher meu segmento ${I("arrow-right")}</a><button onclick="inside(0)">Ver agenda da loja</button></div></div>
  <footer class="wrap spread">${logo}<small>Protótipo • Dados locais</small></footer></div>`;
   replay();
   scenario(0);
@@ -114,22 +143,20 @@ function landing(h) {
           { duration: 240, easing: "ease-out" },
         );
     });
-  document
-    .querySelectorAll('.landing a[href^="#"]')
-    .forEach(
-      (a) =>
-        (a.onclick = (e) => {
-          e.preventDefault();
-          let id = a.hash.slice(1);
-          history.replaceState(null, "", a.hash);
-          document.getElementById(id)?.scrollIntoView({
-            behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-              ? "instant"
-              : "smooth",
-          });
-          if (id === "inicio") scrollTo(0, 0);
-        }),
-    );
+  document.querySelectorAll('.landing a[href^="#"]').forEach(
+    (a) =>
+      (a.onclick = (e) => {
+        e.preventDefault();
+        let id = a.hash.slice(1);
+        history.replaceState(null, "", a.hash);
+        document.getElementById(id)?.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+        if (id === "inicio") scrollTo(0, 0);
+      }),
+  );
   reveals?.disconnect();
   if (
     "IntersectionObserver" in window &&
@@ -161,7 +188,7 @@ function landing(h) {
     );
     document
       .querySelectorAll(
-        ".strip span, .block > h2, .block > p, .choose button, .stage, .calc .block > div, .price section, .faq details, .finish h2, .finish button",
+        ".strip span, .block > h2, .block > p, .choose button, .stage, .calc .block > div, .segments section, .price section, .faq details, .finish h2, .finish button",
       )
       .forEach((el) => reveals.observe(el));
   }

@@ -72,7 +72,7 @@ a:hover {
 .photo {
   position: relative;
   height: 535px;
-  background: url(cover.jpg) 49% center/cover;
+  background: url(bairro.jpg) 49% center/cover;
   border-radius: 32px;
 }
 .thread {
@@ -419,7 +419,7 @@ dialog p {
 .cover {
   background:
     linear-gradient(90deg, #082f27 12%, #082f27ed 33%, #082f2730 75%),
-    url(cover.jpg) right 40%/78% auto no-repeat,
+    url(bairro.jpg) right 40%/78% auto no-repeat,
     #082f27;
   color: white;
 }
@@ -772,7 +772,7 @@ a,
   .cover {
     background:
       linear-gradient(#082f27 2%, #082f27cc 39%, #082f270c 80%),
-      url(cover.jpg) center bottom/auto 76% no-repeat,
+      url(bairro.jpg) center bottom/auto 76% no-repeat,
       #082f27;
   }
   .thread {
@@ -1084,4 +1084,141 @@ button {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+.landing .pitch h1 {
+  font-size: clamp(42px, 4.9vw, 70px);
+  letter-spacing: -0.055em;
+}
+.pitch em {
+  font-size: 1em;
+}
+.startDemo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.landing .startDemo:hover {
+  text-decoration: none;
+}
+#beneficios {
+  padding-bottom: 20px;
+}
+#disponibilidade {
+  padding-top: 55px;
+}
+.stage {
+  grid-template-columns: 1fr 1.12fr;
+  gap: 3%;
+}
+.stage figure {
+  margin: 0;
+  padding: 30px 7%;
+  text-align: center;
+  background: #e0f2e8;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  gap: 15px;
+}
+.stage img {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px #18392c14);
+}
+.stage figcaption {
+  font-size: 12px;
+  color: #365847;
+}
+.copy h2 {
+  margin-top: 14px;
+}
+.segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 30px;
+}
+.segments section {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+}
+.segments img {
+  width: 100%;
+  height: clamp(170px, 18vw, 245px);
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+.segments section > div {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  flex: 1;
+}
+.segments h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.segments p {
+  margin: 0 0 24px;
+}
+.segments button {
+  margin-top: auto;
+}
+.audience button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  background: #e6f7eb;
+  min-height: 58px;
+  margin-top: 14px;
+}
+@media (max-width: 900px) {
+  .landing .pitch h1 {
+    font-size: clamp(34px, 5vw, 44px);
+  }
+  .choose button {
+    padding: 12px 10px;
+  }
+}
+@media (max-width: 760px) {
+  .landing .pitch h1 {
+    font-size: clamp(31px, 8.3vw, 50px);
+  }
+  .pitch .startDemo {
+    font-size: 13px;
+    padding: 14px 12px;
+  }
+  .choose {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .choose button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 3px;
+    font-size: 13px;
+  }
+  .stage,
+  .segments {
+    grid-template-columns: 1fr;
+  }
+  .stage figure {
+    padding: 16px 10px;
+  }
+  .segments section > div {
+    padding: 20px;
+  }
+  .landing .pitch > .flex,
+  .pitch > div:first-child > .flex {
+    flex-wrap: wrap;
+  }
 }

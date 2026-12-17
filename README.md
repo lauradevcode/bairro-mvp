@@ -61,3 +61,5 @@ A autenticação Supabase protege a entrada dos sócios. O login de comerciante 
 ## Recursos visuais
 
 Manrope e Lucide têm licenças em public/manrope.txt e public/lucide.txt. Fotos de demonstração do Unsplash (photo-1503951914875-452162b0f3f1, photo-1585747860715-2ba37e788b70, photo-1560066984-138dadb4c035) e avatares de randomuser.me. Substitua por materiais autorizados das lojas antes de uso comercial.
+
+Fotos da página de vendas no Unsplash — [atendimento](https://images.unsplash.com/photo-1556742049-0cfed4f6a45d) e [estética](https://images.unsplash.com/photo-1570172619644-dfd03ed5d881).
