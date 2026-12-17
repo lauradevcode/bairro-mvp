@@ -18,7 +18,7 @@ async function signOut() {
 }
 async function startAdmin() {
   document.title = "Bairro • Acesso dos sócios";
-  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png?v=loja" alt="">Bairro</a><h1>Área dos sócios</h1><p>Entre com sua conta individual.</p><form id=gate method=post><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar no painel</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button><a href="/">← Voltar ao site</a></section></div>`;
+  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section class="partner-login"><a class="word flex" href="/"><img width=38 src="/192.png?v=loja" alt="">Bairro.IA</a><h1>Área dos sócios</h1><form id=gate method=post><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar</button><p role=status aria-live=polite>Verificando acesso…</p></form><button class=link onclick="accountDialog('recover')">Esqueci minha senha</button></section></div>`;
   const form = document.getElementById("gate"),
     message = form.querySelector("p"),
     button = form.querySelector("button");
@@ -231,24 +231,29 @@ function passwordTools(form, login) {
   );
   const controls = document.createElement("div");
   controls.className = "password-tools";
-  controls.innerHTML = `<button type="button" aria-controls="${field.id}">Mostrar senha</button>
- <span class="sr-feedback" role="status" aria-live="polite"></span>`;
-  if (login)
-    controls.insertAdjacentHTML(
-      "beforeend",
-      supported
-        ? '<label><input type="checkbox">Salvar senha no navegador</label><small>Use apenas em dispositivo pessoal.</small>'
-        : "<small>Para salvar a senha, use a opção Salvar do navegador após entrar.</small>",
-    );
-  field.closest("label").after(controls);
-  const toggle = controls.querySelector("button");
+  const label = field.closest("label");
+  const wrap = document.createElement("div");
+  wrap.className = "password-field";
+  label.before(wrap);
+  wrap.append(label);
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.setAttribute("aria-controls", field.id);
+  toggle.innerHTML = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    <g><path d="M3 3L21 21" stroke="white" stroke-width="5"/><path d="M3 3L21 21"/></g></svg>`;
+  wrap.append(toggle);
+  if (login && supported) {
+    controls.innerHTML = '<label><input type="checkbox">Salvar senha neste dispositivo</label>';
+    wrap.after(controls);
+  }
   function reveal(show) {
     field.type = show ? "text" : "password";
-    toggle.textContent = show ? "Ocultar senha" : "Mostrar senha";
-    controls.querySelector("span").textContent = show
-      ? "Senha visível"
-      : "Senha oculta";
+    toggle.title = show ? "Ocultar senha" : "Mostrar senha";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.querySelector("g").style.display = show ? "none" : "";
   }
+  reveal(false);
   toggle.onclick = () => reveal(field.type === "password");
   form.addEventListener("submit", () => reveal(false), true);
 }

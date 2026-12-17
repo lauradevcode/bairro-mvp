@@ -1045,20 +1045,26 @@ button {
   gap: 4px;
   margin: -5px 0 18px;
 }
-.password-tools button {
-  min-height: 46px;
-  background: #def5ea;
-  color: #103a31;
-  font-size: 16px;
-  width: 100%;
-  justify-content: center;
+.password-field {position:relative;margin-bottom:16px}
+.password-field label {display:block;margin-bottom:0}
+.password-field input {min-height:48px;padding-right:48px;margin-bottom:0}
+.partner-login .password-field input {padding-inline:46px}
+.password-field input::-ms-reveal {display:none}
+.password-field button {
+  display:grid;place-items:center;position:absolute;right:2px;bottom:2px;
+  width:44px;height:44px;padding:0;border:0;border-radius:9px;
+  background:transparent;color:#215b4b;cursor:pointer
 }
+.password-field button:hover {background:#edf8f3}
+.password-field button:focus-visible {outline:3px solid #14674e;outline-offset:-3px}
+.partner-login .link {margin:8px auto 0}
+.partner-login p:empty {display:none}
 .password-tools label {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  min-height: 48px;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 44px;
   cursor: pointer;
 }
 .password-tools input[type="checkbox"] {

@@ -37,7 +37,7 @@ const files = [
 ];
 self.skipWaiting();
 self.oninstall = (e) =>
-  e.waitUntil(caches.open("bairro18").then((c) => c.addAll(files)));
+  e.waitUntil(caches.open("bairro19").then((c) => c.addAll(files)));
 self.onactivate = (e) => e.waitUntil(clients.claim());
 self.onfetch = (e) => {
   if (
@@ -47,7 +47,7 @@ self.onfetch = (e) => {
     return;
   e.respondWith(
     fetch(e.request).catch(() =>
-      caches.open("bairro18").then((c) => c.match(e.request)),
+      caches.open("bairro19").then((c) => c.match(e.request)),
     ),
   );
 };
