@@ -1,0 +1,78 @@
+const requestSession = (method = "GET", body, query = "") =>
+  fetch("/api/session" + query, {
+    method,
+    cache: "no-store",
+    headers: { "X-Bairro": "1", "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+async function signOut() {
+  modal.close();
+  root.textContent = "Encerrando sessão…";
+  try {
+    await requestSession("DELETE");
+    location.replace("/admin");
+  } catch {
+    root.textContent =
+      "Sem conexão. Reconecte e recarregue para encerrar a sessão.";
+  }
+}
+async function startAdmin() {
+  document.title = "Bairro • Acesso dos sócios";
+  root.innerHTML = `<div style="display:grid;place-items:center;min-height:100dvh;background:#103a31;padding:18px"><section style="width:min(100%,410px);padding:28px"><a class="word flex" href="/"><img width=38 src="/192.png" alt="">Bairro</a><br><h1>Área dos sócios</h1><p>Entre com sua conta individual.</p><br><form id=gate><label>E-mail<input type=email name=email autocomplete=username required></label><label>Senha<input type=password name=password autocomplete=current-password required></label><button class=cta disabled>Entrar no painel</button><p role=status aria-live=polite>Verificando acesso…</p></form><br><a href="/">← Voltar ao site</a></section></div>`;
+  const form = document.getElementById("gate"),
+    message = form.querySelector("p"),
+    button = form.querySelector("button");
+  async function load(credentials) {
+    button.disabled = true;
+    try {
+      let r = credentials
+        ? await requestSession("POST", credentials)
+        : await requestSession();
+      if (credentials && r.ok) r = await requestSession();
+      if (!r.ok || !r.headers.get("Content-Type")?.includes("javascript")) {
+        message.textContent =
+          r.status === 503
+            ? "Acesso indisponível. Configuração do Supabase pendente."
+            : r.status === 429
+              ? "Muitas tentativas. Aguarde alguns minutos."
+              : r.status === 401 || r.status === 403
+                ? credentials
+                  ? "Conta sem acesso ou credenciais incorretas."
+                  : ""
+                : "Serviço indisponível. Tente novamente.";
+        button.disabled = r.status === 503;
+        return;
+      }
+      const script = document.createElement("script");
+      script.textContent = await r.text();
+      document.body.append(script);
+      script.remove();
+      const verify = async () => {
+        try {
+          if ((await requestSession("GET", null, "?check=1")).status === 204)
+            return;
+        } catch {}
+        location.replace("/admin");
+      };
+      setInterval(verify, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) verify();
+      });
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) location.reload();
+      });
+    } catch {
+      message.textContent = "Verifique sua conexão e tente novamente.";
+      button.disabled = false;
+    }
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    message.textContent = "Entrando…";
+    const values = Object.fromEntries(new FormData(form));
+    form.password.value = "";
+    load(values);
+  };
+  await load();
+}

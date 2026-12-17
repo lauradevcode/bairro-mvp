@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "sirv public --dev --port 3000",
+    "dev": "node --env-file-if-exists=.env.local dev.js",
     "start": "npm run dev",
-    "test": "node --check public/app.js && node --check public/site.js && node --check public/landing.js && node --check public/sw.js"
+    "test": "node --check public/app.js && node --check public/site.js && node --check public/landing.js && node --check public/sw.js && node --check private/dashboard.js && node --check public/access.js && node --test"
   },
   "devDependencies": {
-    "sirv-cli": "^3.0.1"
+    "sirv": "^3.0.2"
   }
 }

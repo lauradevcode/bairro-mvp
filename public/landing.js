@@ -102,7 +102,7 @@ function landing(h) {
    )
    .join("")}</div>
  <div class="wrap finish"><h2>Faça a primeira reserva de teste.</h2><div class=flex><button class=primary onclick="tryShop(0)">Testar barbearia →</button><button onclick="tryShop(1)">Testar salão →</button></div></div>
- <footer class="wrap spread">${logo}<small>Protótipo • Dados locais</small><a href="#admin">Área dos sócios</a></footer></div>`;
+ <footer class="wrap spread">${logo}<small>Protótipo • Dados locais</small></footer></div>`;
   replay();
   scenario(0);
   estimate();
@@ -115,7 +115,7 @@ function landing(h) {
         );
     });
   document
-    .querySelectorAll('.landing a[href^="#"]:not([href="#admin"])')
+    .querySelectorAll('.landing a[href^="#"]')
     .forEach(
       (a) =>
         (a.onclick = (e) => {

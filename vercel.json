@@ -6,5 +6,7 @@
       "source": "/sw.js",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
-  ]
+  ],
+  "rewrites": [{ "source": "/admin", "destination": "/index.html" }],
+  "functions": { "api/session.js": { "includeFiles": "private/dashboard.js" } }
 }
