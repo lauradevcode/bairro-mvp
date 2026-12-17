@@ -1228,3 +1228,18 @@ button {
     flex-wrap: wrap;
   }
 }
+.dayline,.practice {display:grid;gap:clamp(20px,4vw,64px)}
+.dayline {grid-template-columns:repeat(3,1fr);margin:36px 0 26px}
+.dayline article {border-top:2px solid #88cdb0;padding-top:20px}
+.dayline b {color:#11654b;font-size:14px}
+.dayline h3 {margin:16px 0;font-size:23px;letter-spacing:-.035em}
+.dayline p,.practice p {color:#486058;line-height:1.65}
+.practice {grid-template-columns:1.3fr 1fr;align-items:center;border-bottom:1px solid #cce3da}
+.practice figure {margin:0;background:#def3e9;padding:24px;border-radius:24px;text-align:center}
+.practice img {width:100%;max-height:400px;object-fit:contain}
+.practice figcaption {font-size:13px;margin-top:12px}
+.practice p {margin-bottom:24px}
+@media(max-width:760px){
+  .dayline,.practice {grid-template-columns:1fr}
+  .pitch .startDemo {font-size:14px}
+}
