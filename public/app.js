@@ -165,7 +165,7 @@ function baseRender() {
   if (!merchant) localStorage.shop = b;
   D = data[b];
   if (!merchant) localStorage.setItem(key, JSON.stringify(data));
-  else sessionStorage.setItem("loja:" + merchant.id, JSON.stringify(data[b]));
+  else saveStore(data[b]);
   A = D.book
     .filter((a) => a.d === iso(date(day)))
     .sort((a, z) => a.t.localeCompare(z.t));
@@ -531,7 +531,7 @@ function autoReply(c, q) {
 }
 function roleBar() {
   if (merchant)
-    return `<div class=rolebar><b>Bairro</b><button class=primary onclick="exitAccount()">Sair</button></div>`;
+    return `<div class=rolebar><b>Bairro</b><span style="font-size:13px" role=status id=syncStatus>${esc(syncLabel)}</span><button class=primary onclick="exitAccount()">Sair</button></div>`;
   return `<div class=rolebar>${logo}<a href="#inicio">Sair</a></div>`;
 }
 function render() {

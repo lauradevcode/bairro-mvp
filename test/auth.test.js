@@ -118,3 +118,42 @@ test("Lista de sócios tolera formatação e falha fechada", () => {
   ])
     assert.ok(parse(raw).issue);
 });
+test("Agenda limita o titular e rejeita gravação com versão antiga", async (t) => {
+  const account = require("../api/account");
+  const user = {
+    id: "store",
+    email_confirmed_at: "ok",
+    user_metadata: { business: "Loja", owner: "Nome" },
+  };
+  const body = {
+    id: "other",
+    version: 0,
+    state: { book: [], chat: [], services: [], names: [] },
+  };
+  const req = {
+    method: "PUT",
+    headers: { cookie: "__Host-bairro-store=token", "x-bairro": "1" },
+    body,
+  };
+  const res = {
+    setHeader() {},
+    end(body) {
+      this.data = JSON.parse(body);
+    },
+  };
+  let rows = [];
+  t.mock.method(global, "fetch", async (url, opts) => {
+    if (url.endsWith("auth/v1/user")) return Response.json(user);
+    assert.equal(opts.headers.Authorization, "Bearer token");
+    assert.ok(url.includes("titular=eq.store&versao=eq.0"));
+    return Response.json(rows);
+  });
+  await account(req, res);
+  assert.equal(res.statusCode, 403);
+  body.id = "store";
+  await account(req, res);
+  assert.equal(res.statusCode, 409);
+  rows = [{ versao: 1 }];
+  await account(req, res);
+  assert.equal(res.data.versao, 1);
+});

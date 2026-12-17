@@ -7,7 +7,7 @@ require("node:http")
       let body = "";
       for await (const chunk of req) {
         body += chunk;
-        if (body.length > 8192) {
+        if (body.length > 1100000) {
           res.writeHead(413);
           return res.end();
         }

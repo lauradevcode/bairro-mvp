@@ -160,8 +160,8 @@ function accountDialog(action, plan = 0, email = "") {
   };
 }
 function requestAccount(body, method = body ? "POST" : "GET") {
-  return fetch("/api/account", {
-    method,
+  return fetch(method === "STORE" ? "/api/account?store=1" : "/api/account", {
+    method: method === "STORE" ? "GET" : method,
     cache: "no-store",
     headers: { "Content-Type": "application/json", "X-Bairro": "1" },
     body: body && JSON.stringify(body),
@@ -170,14 +170,20 @@ function requestAccount(body, method = body ? "POST" : "GET") {
 async function restoreAccount() {
   root.textContent = "Verificando sua conta…";
   try {
-    const r = await requestAccount();
+    const r = await requestAccount(null, "STORE");
+    if (r.status === 503) {
+      root.innerHTML =
+        '<section><h2>Não foi possível abrir a agenda</h2><p>Confira se a migração do Supabase foi aplicada e tente novamente.</p><button onclick="location.reload()">Tentar novamente</button><a href="/">Voltar</a></section>';
+      return;
+    }
     if (!r.ok) throw Error();
     const p = await r.json();
     if (location.hash !== "#conta") return;
     merchant = p;
     const i = firms.length;
     firms.push({ ...p, status: "Ativa", users: [{ enabled: true }] });
-    data[i] = JSON.parse(sessionStorage.getItem("loja:" + p.id) || "null");
+    data[i] = p.dados;
+    lastStore = JSON.stringify(p.dados);
     openStore(i);
     history.replaceState(null, "", "/#conta");
     const check = async () => {
@@ -203,6 +209,9 @@ async function restoreAccount() {
 }
 async function exitAccount() {
   try {
+    await writes;
+    if (failed && !confirm("Há alterações não salvas. Sair mesmo assim?"))
+      return;
     await requestAccount(null, "DELETE");
     sessionStorage.removeItem("loja:" + merchant.id);
     location.replace("/");
@@ -253,3 +262,48 @@ async function offerSave(form, values) {
     /* O preenchimento automático nativo continua disponível. */
   }
 }
+
+let lastStore,
+  writes = Promise.resolve(),
+  failed = false,
+  syncLabel = "Agenda sincronizada";
+function syncMessage(message) {
+  syncLabel = message;
+  const label = document.getElementById("syncStatus");
+  if (label) label.textContent = message;
+}
+function saveStore(state) {
+  const snapshot = JSON.stringify(state);
+  if (snapshot === lastStore || failed) return;
+  lastStore = snapshot;
+  syncMessage("Salvando…");
+  writes = writes
+    .then(async () => {
+      if (failed) return;
+      const response = await requestAccount(
+        {
+          id: merchant.id,
+          state: JSON.parse(snapshot),
+          version: merchant.versao,
+        },
+        "PUT",
+      );
+      if (!response.ok) throw Error(String(response.status));
+      merchant.versao = (await response.json()).versao;
+      if (snapshot === lastStore) syncMessage("Agenda sincronizada");
+    })
+    .catch((error) => {
+      failed = true;
+      syncMessage(
+        error.message === "409"
+          ? "Conflito de edição. Recarregue a página."
+          : "Alterações não salvas. Recarregue a página.",
+      );
+    });
+}
+window.addEventListener("beforeunload", (e) => {
+  if (merchant && (failed || syncLabel === "Salvando…")) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});

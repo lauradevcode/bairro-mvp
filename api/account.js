@@ -68,6 +68,56 @@ module.exports = async (req, res) => {
       if (token) await call("logout?scope=local", {}, token);
       return end(200);
     }
+    if (
+      req.method === "PUT" ||
+      (req.method === "GET" && req.url?.endsWith("?store=1"))
+    ) {
+      if (!token) return end(401);
+      const write = req.method === "PUT";
+      const { id, version, state } = req.body || {};
+      if (
+        write &&
+        (!Number.isInteger(version) ||
+          version < 0 ||
+          !state ||
+          !["book", "chat", "services", "names"].every((k) =>
+            Array.isArray(state[k]),
+          ))
+      )
+        return end(400);
+      const user = await call("user", null, token);
+      if (!user.ok) return end(401);
+      const p = profile(await user.json());
+      if (!p || (write && id !== p.id)) return end(403);
+      const path =
+        "/rest/v1/operacao_loja?titular=eq." +
+        encodeURIComponent(p.id) +
+        (write
+          ? "&versao=eq." + version + "&select=versao"
+          : "&select=dados,versao");
+      const result = await fetch(base + path, {
+        method: write ? "PATCH" : "GET",
+        headers: {
+          apikey,
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: write
+          ? JSON.stringify({
+              dados: state,
+              versao: version + 1,
+              atualizado_em: new Date().toISOString(),
+            })
+          : undefined,
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!result.ok) return end(503);
+      const [record] = await result.json();
+      if (!record) return end(write ? 409 : 503);
+      return end(200, { ...p, ...record });
+    }
     if (req.method === "GET") {
       if (!token) return end(401);
       const r = await call("user", null, token);
